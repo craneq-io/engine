@@ -4,10 +4,10 @@ namespace CraneQ.US.IRC.PropertyBasis
 
 private def revision := "697f6e4e373b8b8b506cd15f9610c26a204fd0d6"
 
-private def statute (section subdivision : String) : SourceRef :=
-  ⟨revision, "manifests/usc/26/" ++ section ++ "/2024.json",
-    "USCODE-2024-title26-subtitleA-chap1-subchapO-partII-sec" ++ section,
-    "26 USC " ++ section ++ subdivision ++ ", 2024 edition"⟩
+private def statute (sectionNumber subdivision : String) : SourceRef :=
+  ⟨revision, "manifests/usc/26/" ++ sectionNumber ++ "/2024.json",
+    "USCODE-2024-title26-subtitleA-chap1-subchapO-partII-sec" ++ sectionNumber,
+    "26 USC " ++ sectionNumber ++ subdivision ++ ", 2024 edition"⟩
 
 def scope2024 : RuleScope := {
   jurisdiction := .usFederal
