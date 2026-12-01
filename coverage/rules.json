@@ -1,0 +1,198 @@
+{
+  "schema": "craneq.coverage/v1",
+  "note": "One entry per public entry point (a top-level def taking (ctx : Context)). nativeCheck records the compiler result from a queue receipt. domainReview records the independent tax-domain review. Keep the two separate. A status of pending records that no result exists yet.",
+  "leanToolchain": {
+    "pin": "leanprover/lean4:v4.35.0",
+    "sourceCommit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+  },
+  "entries": [
+    {
+      "entryPoint": "CraneQ.US.IRC.Section7703.evaluate2024",
+      "period": { "calendarYear": 2024 },
+      "sources": {
+        "primary": {
+          "revision": "29c82c2a6699dc098388d4b09aff661f254caaa5",
+          "manifest": "manifests/usc/26/7703/2024.json",
+          "artifact": "USCODE-2024-title26-subtitleF-chap79-sec7703",
+          "citation": "26 USC 7703(a)(1)–(2), 2024 edition"
+        },
+        "supporting": []
+      },
+      "nativeCheck": { "status": "pending", "jobId": null, "engineRevision": null },
+      "domainReview": { "status": "pending", "reviewer": null, "date": null }
+    },
+    {
+      "entryPoint": "CraneQ.US.IRC.Section63.basic2024",
+      "period": { "calendarYear": 2024 },
+      "sources": {
+        "primary": {
+          "revision": "e0173c093f195165411a37897aeb8abf79b11f6f",
+          "manifest": "evidence/26-usc-63/sources.json",
+          "artifact": "usc-2024.htm",
+          "citation": "26 USC 63(c)(1)–(7), 2024 edition"
+        },
+        "supporting": [
+          {
+            "revision": "e0173c093f195165411a37897aeb8abf79b11f6f",
+            "manifest": "evidence/26-usc-63/sources.json",
+            "artifact": "rp-23-34.pdf",
+            "citation": "Rev. Proc. 2023-34, section 3.15"
+          }
+        ]
+      },
+      "nativeCheck": { "status": "pending", "jobId": null, "engineRevision": null },
+      "domainReview": { "status": "pending", "reviewer": null, "date": null }
+    },
+    {
+      "entryPoint": "CraneQ.US.IRC.Section63.standard2024",
+      "period": { "calendarYear": 2024 },
+      "sources": {
+        "primary": {
+          "revision": "e0173c093f195165411a37897aeb8abf79b11f6f",
+          "manifest": "evidence/26-usc-63/sources.json",
+          "artifact": "usc-2024.htm",
+          "citation": "26 USC 63(c)(1)–(7), 2024 edition"
+        },
+        "supporting": [
+          {
+            "revision": "e0173c093f195165411a37897aeb8abf79b11f6f",
+            "manifest": "evidence/26-usc-63/sources.json",
+            "artifact": "rp-23-34.pdf",
+            "citation": "Rev. Proc. 2023-34, section 3.15"
+          }
+        ]
+      },
+      "nativeCheck": { "status": "pending", "jobId": null, "engineRevision": null },
+      "domainReview": { "status": "pending", "reviewer": null, "date": null }
+    },
+    {
+      "entryPoint": "CraneQ.US.IRC.Section1001.realized2024",
+      "period": { "calendarYear": 2024 },
+      "sources": {
+        "primary": {
+          "revision": "ecfc574b898700fba6a2f70d0261c83072e27dbd",
+          "manifest": "manifests/usc/26/1001/2024.json",
+          "artifact": "USCODE-2024-title26-subtitleA-chap1-subchapO-partI-sec1001",
+          "citation": "26 USC 1001(a), 2024 edition"
+        },
+        "supporting": []
+      },
+      "nativeCheck": { "status": "pending", "jobId": null, "engineRevision": null },
+      "domainReview": { "status": "pending", "reviewer": null, "date": null }
+    },
+    {
+      "entryPoint": "CraneQ.US.IRC.PropertyBasis.adjusted2024",
+      "period": { "calendarYear": 2024 },
+      "sources": {
+        "primary": {
+          "revision": "54739fc202d8c5f8fb1ad5659bb578067a6c188c",
+          "manifest": "manifests/usc/26/1011/2024.json",
+          "artifact": "USCODE-2024-title26-subtitleA-chap1-subchapO-partII-sec1011",
+          "citation": "26 USC 1011(a), 2024 edition"
+        },
+        "supporting": [
+          {
+            "revision": "ecfc574b898700fba6a2f70d0261c83072e27dbd",
+            "manifest": "manifests/usc/26/1001/2024.json",
+            "artifact": "USCODE-2024-title26-subtitleA-chap1-subchapO-partI-sec1001",
+            "citation": "26 USC 1001(a), 2024 edition"
+          },
+          {
+            "revision": "54739fc202d8c5f8fb1ad5659bb578067a6c188c",
+            "manifest": "manifests/usc/26/1012/2024.json",
+            "artifact": "USCODE-2024-title26-subtitleA-chap1-subchapO-partII-sec1012",
+            "citation": "26 USC 1012(a), 2024 edition"
+          },
+          {
+            "revision": "54739fc202d8c5f8fb1ad5659bb578067a6c188c",
+            "manifest": "manifests/usc/26/1015/2024.json",
+            "artifact": "USCODE-2024-title26-subtitleA-chap1-subchapO-partII-sec1015",
+            "citation": "26 USC 1015(a), 2024 edition"
+          },
+          {
+            "revision": "54739fc202d8c5f8fb1ad5659bb578067a6c188c",
+            "manifest": "manifests/usc/26/1016/2024.json",
+            "artifact": "USCODE-2024-title26-subtitleA-chap1-subchapO-partII-sec1016",
+            "citation": "26 USC 1016(a)(1), 2024 edition"
+          },
+          {
+            "revision": "54739fc202d8c5f8fb1ad5659bb578067a6c188c",
+            "manifest": "registry/us-federal.json",
+            "artifact": "https://www.govinfo.gov/content/pkg/CFR-2024-title26-vol13/pdf/CFR-2024-title26-vol13-sec1-1012-1.pdf",
+            "citation": "26 CFR 1.1012-1(a), 2024 annual edition"
+          }
+        ]
+      },
+      "nativeCheck": { "status": "pending", "jobId": null, "engineRevision": null },
+      "domainReview": { "status": "pending", "reviewer": null, "date": null }
+    },
+    {
+      "entryPoint": "CraneQ.US.IRC.PropertyBasis.realized2024",
+      "period": { "calendarYear": 2024 },
+      "sources": {
+        "primary": {
+          "revision": "54739fc202d8c5f8fb1ad5659bb578067a6c188c",
+          "manifest": "manifests/usc/26/1011/2024.json",
+          "artifact": "USCODE-2024-title26-subtitleA-chap1-subchapO-partII-sec1011",
+          "citation": "26 USC 1011(a), 2024 edition"
+        },
+        "supporting": [
+          {
+            "revision": "ecfc574b898700fba6a2f70d0261c83072e27dbd",
+            "manifest": "manifests/usc/26/1001/2024.json",
+            "artifact": "USCODE-2024-title26-subtitleA-chap1-subchapO-partI-sec1001",
+            "citation": "26 USC 1001(a), 2024 edition"
+          },
+          {
+            "revision": "54739fc202d8c5f8fb1ad5659bb578067a6c188c",
+            "manifest": "manifests/usc/26/1012/2024.json",
+            "artifact": "USCODE-2024-title26-subtitleA-chap1-subchapO-partII-sec1012",
+            "citation": "26 USC 1012(a), 2024 edition"
+          },
+          {
+            "revision": "54739fc202d8c5f8fb1ad5659bb578067a6c188c",
+            "manifest": "manifests/usc/26/1015/2024.json",
+            "artifact": "USCODE-2024-title26-subtitleA-chap1-subchapO-partII-sec1015",
+            "citation": "26 USC 1015(a), 2024 edition"
+          },
+          {
+            "revision": "54739fc202d8c5f8fb1ad5659bb578067a6c188c",
+            "manifest": "manifests/usc/26/1016/2024.json",
+            "artifact": "USCODE-2024-title26-subtitleA-chap1-subchapO-partII-sec1016",
+            "citation": "26 USC 1016(a)(1), 2024 edition"
+          },
+          {
+            "revision": "54739fc202d8c5f8fb1ad5659bb578067a6c188c",
+            "manifest": "registry/us-federal.json",
+            "artifact": "https://www.govinfo.gov/content/pkg/CFR-2024-title26-vol13/pdf/CFR-2024-title26-vol13-sec1-1012-1.pdf",
+            "citation": "26 CFR 1.1012-1(a), 2024 annual edition"
+          }
+        ]
+      },
+      "nativeCheck": { "status": "pending", "jobId": null, "engineRevision": null },
+      "domainReview": { "status": "pending", "reviewer": null, "date": null }
+    },
+    {
+      "entryPoint": "CraneQ.US.Forms.Form8949.columnH2024",
+      "period": { "calendarYear": 2024 },
+      "sources": {
+        "primary": {
+          "revision": "54739fc202d8c5f8fb1ad5659bb578067a6c188c",
+          "manifest": "registry/us-federal.json",
+          "artifact": "https://www.irs.gov/pub/irs-prior/f8949--2024.pdf",
+          "citation": "2024 Form 8949, column (h)"
+        },
+        "supporting": [
+          {
+            "revision": "54739fc202d8c5f8fb1ad5659bb578067a6c188c",
+            "manifest": "registry/us-federal.json",
+            "artifact": "https://www.irs.gov/pub/irs-prior/i8949--2024.pdf",
+            "citation": "2024 Instructions for Form 8949, columns (d)–(h)"
+          }
+        ]
+      },
+      "nativeCheck": { "status": "pending", "jobId": null, "engineRevision": null },
+      "domainReview": { "status": "pending", "reviewer": null, "date": null }
+    }
+  ]
+}
