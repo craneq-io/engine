@@ -15,13 +15,13 @@ def refRows (entry scopeName : String) (scope : RuleScope) : List String :=
   row "primary" scope.primarySource :: scope.supportingSources.map (row "supporting")
 
 def entryScopes : List (String × String × RuleScope) :=
-  [ ("Section7703.evaluate2024", "US.IRC.Section7703.scope2024", CraneQ.US.IRC.Section7703.scope2024),
-    ("Section63.basic2024", "US.IRC.Section63.scope2024", CraneQ.US.IRC.Section63.scope2024),
-    ("Section63.standard2024", "US.IRC.Section63.scope2024", CraneQ.US.IRC.Section63.scope2024),
-    ("Section1001.realized2024", "US.IRC.Section1001.scope2024", CraneQ.US.IRC.Section1001.scope2024),
-    ("PropertyBasis.adjusted2024", "US.IRC.PropertyBasis.scope2024", CraneQ.US.IRC.PropertyBasis.scope2024),
-    ("PropertyBasis.realized2024", "US.IRC.PropertyBasis.scope2024", CraneQ.US.IRC.PropertyBasis.scope2024),
-    ("Form8949.columnH2024", "US.Forms.Form8949.scope2024", CraneQ.US.Forms.Form8949.scope2024) ]
+  [ ("CraneQ.US.IRC.Section7703.evaluate2024", "US.IRC.Section7703.scope2024", CraneQ.US.IRC.Section7703.scope2024),
+    ("CraneQ.US.IRC.Section63.basic2024", "US.IRC.Section63.scope2024", CraneQ.US.IRC.Section63.scope2024),
+    ("CraneQ.US.IRC.Section63.standard2024", "US.IRC.Section63.scope2024", CraneQ.US.IRC.Section63.scope2024),
+    ("CraneQ.US.IRC.Section1001.realized2024", "US.IRC.Section1001.scope2024", CraneQ.US.IRC.Section1001.scope2024),
+    ("CraneQ.US.IRC.PropertyBasis.adjusted2024", "US.IRC.PropertyBasis.scope2024", CraneQ.US.IRC.PropertyBasis.scope2024),
+    ("CraneQ.US.IRC.PropertyBasis.realized2024", "US.IRC.PropertyBasis.scope2024", CraneQ.US.IRC.PropertyBasis.scope2024),
+    ("CraneQ.US.Forms.Form8949.columnH2024", "US.Forms.Form8949.scope2024", CraneQ.US.Forms.Form8949.scope2024) ]
 
 def main : IO Unit := do
   for (entry, scopeName, scope) in entryScopes do
