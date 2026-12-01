@@ -14,3 +14,5 @@ Version and drift: `yurei harness status` (ADR 081).
 ## Native build command
 
 Bare commands such as `true` or `perl` are rejected by the build queue. Wrap them in a shell: `yurei build -- /bin/sh -c true` for a queue check, or `yurei build -- /bin/sh -c 'sh toolchain/native-check.sh'` for the repo gate. Never run `lake` or `lean` on the host.
+
+The coverage check runs through the queue as `yurei build -- /bin/sh -c 'perl toolchain/check-coverage.pl'`. Bare `perl toolchain/check-coverage.pl` is rejected, so do not run it that way.
