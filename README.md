@@ -21,7 +21,7 @@ The pilot handles a single spousal relationship. It assumes someone has already 
 - [Pinned source manifest](https://github.com/craneq-io/tax-sources/blob/29c82c2a6699dc098388d4b09aff661f254caaa5/manifests/usc/26/7703/2024.json)
 - GPO granule `USCODE-2024-title26-subtitleF-chap79-sec7703`, HTML SHA-256 `e88d61d4c0c8709e650c77ae37a3a9b123b828a85d9407e0dbc58f31df811938`.
 
-The initial translation is a review candidate. The first native build request stopped before compilation because the runner lacked Lake. Both the Lean check and independent tax-domain review are pending.
+The initial translation is a review candidate. Its status is recorded per entry point in the [coverage record](coverage/rules.json), which keeps the native check and the domain review separate.
 
 ## Build and check
 
@@ -42,7 +42,9 @@ OpenSSL, libuv and Lean under a job-local temporary directory. An explicit patch
 disables the upstream optional CaDiCaL and leantar downloads. The examples use
 neither tool. The script runs the stage 1 Lake against a clean copy of the
 committed engine and prints the job ID and source revisions after success.
-This bootstrap still awaits its first successful native queue receipt.
+Before the bootstrap, the script runs `perl toolchain/check-coverage.pl`, which
+fails unless every public entry point has exactly one record in the
+[coverage record](coverage/rules.json).
 
 ## Federal calendar-year 2024 exercises
 
@@ -69,7 +71,8 @@ only calendar 2024. Fiscal years beginning in 2024 also fall outside this pilot.
 The residual category covers otherwise eligible unmarried individuals and married
 individuals filing separately who fall outside the other named categories.
 A later period needs its own source selection. The tests
-are synthetic, and native compilation and tax-domain approval remain pending.
+are synthetic. Native check receipts and domain review status for each entry
+point are in the [coverage record](coverage/rules.json).
 [2024 Code and IRS adjustment evidence](https://github.com/craneq-io/tax-sources/blob/e0173c093f195165411a37897aeb8abf79b11f6f/evidence/26-usc-63/sources.json)
 
 ### Gain or loss on one brokerage disposition
