@@ -25,17 +25,17 @@ for revision in $(cut -f4 "$work/refs.tsv" | sort -u); do
     git --git-dir "$work/tax-sources.git" fetch -q --depth 1 https://github.com/craneq-io/tax-sources.git "$revision"
 done
 
-python3 -I toolchain/check-source-refs.py --git-dir "$work/tax-sources.git" --readme README.md \
+perl toolchain/check-source-refs.pl --git-dir "$work/tax-sources.git" --readme README.md \
     "$work/refs.tsv" > "$work/resolved-1.tsv"
 # Same commit, same inputs: a second run must print the same bytes.
-python3 -I toolchain/check-source-refs.py --git-dir "$work/tax-sources.git" --readme README.md \
+perl toolchain/check-source-refs.pl --git-dir "$work/tax-sources.git" --readme README.md \
     "$work/refs.tsv" > "$work/resolved-2.tsv"
 cmp "$work/resolved-1.tsv" "$work/resolved-2.tsv"
-python3 -I toolchain/check-source-refs.py --git-dir "$work/tax-sources.git" --self-test "$work/refs.tsv"
+perl toolchain/check-source-refs.pl --git-dir "$work/tax-sources.git" --self-test "$work/refs.tsv"
 
 # End to end: corrupt the first real row's manifest path. The checker must fail and name the entry and path.
 awk -F'\t' 'BEGIN { OFS = "\t" } NR == 1 { $5 = "manifests/usc/26/7703/2099.json" } { print }' "$work/refs.tsv" > "$work/broken.tsv"
-if python3 -I toolchain/check-source-refs.py --git-dir "$work/tax-sources.git" --readme README.md \
+if perl toolchain/check-source-refs.pl --git-dir "$work/tax-sources.git" --readme README.md \
     "$work/broken.tsv" > /dev/null 2> "$work/broken.err"; then
     echo 'source refs: synthetic broken reference was not detected' >&2
     exit 1
