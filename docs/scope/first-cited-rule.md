@@ -172,3 +172,16 @@ Title: **§ 7703(a) 2024: entry-point examples for every outcome, pinned in the 
 
 Filed 2026-12-01 as idea `idea-79daad35` (untriaged). `yurei ticket upsert` returned `StoreError` twice, so the
 proposal went in through `yurei idea --no-triage`. Horizon: next. Release: unknown, since craneq has no release record yet.
+
+## 9. Handoff (product to engineering, kind: spec)
+
+Recorded here because the store refused it. On 2026-12-01 the `handoff`, `claim_ticket` and `report_progress` tools
+of `yurei mcp` returned "local delivery queue write failed" on the default socket, and "yureid is not reachable" on the
+console-control and agentd sockets. The same session could still write ideas with `yurei idea`.
+
+- **To engineering:** this scope doc as the spec for idea `idea-79daad35` (section 8). Add the examples, change no rule
+  code, gate in the queue, and record only `nativeCheck`.
+- **To quality:** feature-145692700866 uses sections 2, 4 and 7 as the review boundary, and records only `domainReview`.
+- **Ticket:** orch-987b359c. **Branch:** `yurei/orch-987b359c`, pushed. **Build or gate:** none (one Markdown file).
+- **Open:** the effective period of the 2024 text (domain review); whether the queue accepts the native check command
+  (feature-66902259b914); the MCP write transport for this session (idea filed with the same date).
