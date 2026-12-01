@@ -2,6 +2,7 @@
 
 Status: scope for review (ticket orch-987b359c, theme `cited-rule`). Written 2026-12-01 by the product department.
 Re-verified and corrected 2026-12-01 for ticket orch-2355050c (section 10).
+Re-verified again 2026-12-01 for ticket orch-b6ec5984 and proposed for `main` (section 11).
 This file changes no engine code. It fixes what a second reviewer reproduces and what stays out of scope.
 
 ## 1. Choice
@@ -20,8 +21,8 @@ Why this rule and not another entry point already on `main`:
 
 A second scope, `docs/scope/first-amended-rule-section-63c.md` on branch `yurei/orch-2d316d13`, picks § 63(c)
 because it has an enacted amendment. That test belongs to the `historical-replay` theme, and the operator placed that
-work under feature-70626e9f3ac4. For the `cited-rule` theme the first rule stays § 7703(a). Decision D-a43cb01d asks
-the operator to confirm; the agent proceeds with § 7703(a) until the answer arrives.
+work under feature-70626e9f3ac4. For the `cited-rule` theme the first rule stays § 7703(a). The choice is reversible.
+The agent proceeds with § 7703(a) unless the operator names another rule (section 11 explains where).
 
 § 7703(a) sits in subtitle F, but it states its own reach: part V of subchapter B of chapter 1 (the individual
 income tax) and provisions that refer to subsection (a). The engine models only that reach.
@@ -232,3 +233,50 @@ named as engineering's next step (answer on orch-987b359c).
   **Build or gate:** none (one Markdown file, no engine code).
 - **Open:** decision D-a43cb01d; the GovInfo re-hash; the effective period of the 2024 text (domain review). This file
   reaches `main` only through a pull request with code-owner review. The receipt commit `f027731` is not on `main` yet.
+
+## 11. Re-verification and path to `main` for orch-b6ec5984 (2026-12-01)
+
+Ticket orch-b6ec5984 is the fourth request for this scope. The agent kept § 7703(a) and wrote no new scope.
+Earlier runs did not fail on content. Each one ended with the doc on a lane branch only. The handoff tool also
+spooled instead of recording, so the verifier rejected each run with "no handoff recorded".
+
+**Audit for decision dec-ca655274.** That open decision says four tickets closed "with no scope document in the repo"
+and recommends an audit. Here is the audit result. The scope was written and pushed, but only to lane branches:
+
+| Ticket | Branch, head | File |
+| --- | --- | --- |
+| orch-987b359c | `yurei/orch-987b359c`, `54c4875` | `docs/scope/first-cited-rule.md` (§ 7703(a)) |
+| orch-2355050c | `yurei/orch-2355050c`, `9069020` | same file, sections 1 to 10 |
+| orch-2d316d13 | `yurei/orch-2d316d13`, `7daf5b7` | `docs/scope/first-amended-rule-section-63c.md` (`historical-replay`) |
+| orch-2ceb6451 | `yurei/orch-2ceb6451` | strategy note, names § 7703(a) as the start |
+
+This branch, `yurei/orch-b6ec5984`, holds sections 1 to 11. Branches orch-987b359c and orch-2355050c are its
+ancestors, so their commit ids stay valid. It also merges current `main` (`42f4b36`). Its diff against `main` is
+this one file. The pull request named in the handoff below proposes it for `main`, with code-owner review.
+
+**Pins re-checked on 2026-12-01.**
+
+| Pin | How the agent checked it | Result |
+| --- | --- | --- |
+| Engine `main` | `git fetch origin`, `git diff 74d36eed origin/main` | `main` moved to `42f4b36`. Only `CLAUDE.md` and `.claude/skills/idle-stall/SKILL.md` changed. No rule, test, toolchain or lakefile change. |
+| Engine pin for review | section 3 | Stays `74d36eed`, the revision job `rj-1cb47245` passed on. Rule and examples are byte-identical at `42f4b36`. |
+| Lean toolchain | `lean-toolchain`, `toolchain/sources.lock` | `v4.35.0`, source commit `eb6cafb7…afc`, archive `6747b099…307b`. Unchanged. |
+| tax-sources pin | `gh api` compare `29c82c2…main` | Status `ahead`, 11 commits. `main` is still `b4fa3ac9`. |
+| Manifest file | `gh api` contents at `29c82c2` | SHA-256 `ff7e0fd8…00f0`, 872 bytes, blob `7d4b424…`. Same blob on tax-sources `main`. |
+| Artifact digests | manifest fields | `sha256` `e88d61d4…1938`, `statute_html_sha256` `f900e8c0…51abe`, 5,649 bytes, edition 2024, current through 2025-01-06. |
+| Effective period | manifest `applicability_review` | Still `pending`, both dates `null`. Remains **unknown** until domain review. |
+
+The GovInfo page was not re-hashed. That stays a queue job (section 6). The receipt commit `f027731` is still off `main`.
+
+**Acceptance criteria to sections.** (1) Rule, dated citation and edition: sections 1 and 2. (2) Source edition,
+artifact digest, engine revision and Lean toolchain: sections 2, 3 and this section. (3) Callers, effective periods,
+exclusions and unresolved facts: sections 2 and 4. (4) Twelve fictional examples, no private data: section 5.
+(5) Smallest engineering step and the two separate quality records: sections 6, 7 and 8.
+
+**Correction.** Sections 1 and 10 named decision D-a43cb01d. The decision store has no such id
+(`yurei decisions -p craneq --all`, checked 2026-12-01). It was likely lost to the same store fault. The agent did not
+raise it again. Choosing a different first rule is the `name-rule` option of the open decision dec-ca655274. Until
+the operator picks that option, § 7703(a) stands as a reversible assumption.
+
+**Tracer.** Engineering's next step stays idea-79daad35 (section 8), as the operator's answer on orch-2355050c says.
+No second tracer is filed. The handoff-spool fault already has its own idea, idea-1d759ac3, so none is filed here.
