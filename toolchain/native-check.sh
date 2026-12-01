@@ -66,4 +66,5 @@ mkdir "$work/engine"
 git archive --output="$work/engine.tar" "$revision"
 tar -xf "$work/engine.tar" -C "$work/engine"
 (cd "$work/engine" && lake build)
+(cd "$work/engine" && sh toolchain/check-source-refs.sh)
 printf 'job=%s engine=%s lean_source=%s\n' "$YUREI_BUILD_JOB" "$revision" "$commit"
