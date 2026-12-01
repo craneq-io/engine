@@ -280,3 +280,12 @@ the operator picks that option, § 7703(a) stands as a reversible assumption.
 
 **Tracer.** Engineering's next step stays idea-79daad35 (section 8), as the operator's answer on orch-2355050c says.
 No second tracer is filed. The handoff-spool fault already has its own idea, idea-1d759ac3, so none is filed here.
+
+**Handoff (product to engineering and quality, kind: spec).** Both were recorded in the store this time.
+
+- **To engineering:** handoff `H-agent-2811133e-1a6`. Section 8 is the spec for idea-79daad35. Use the section 6 commands.
+- **To quality:** handoff `H-agent-320fbe07-8f1`. feature-145692700866 uses sections 2, 4, 6 and 7. It records only `domainReview`.
+- **Ticket:** orch-b6ec5984. **Branch:** `yurei/orch-b6ec5984`, pushed. **PR:** craneq-io/engine#14, open, not merged.
+  **Build or gate:** none (one Markdown file). `release_submit` is not on this session's socket.
+- **Open:** code-owner review of PR 14; the GovInfo re-hash; the effective period of the 2024 text (domain review);
+  the operator's answer on dec-ca655274.
