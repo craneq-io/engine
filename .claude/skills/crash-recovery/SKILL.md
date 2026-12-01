@@ -34,3 +34,16 @@ Steps:
 2. If the first failing command is a build, land or tool call, record its exit
    code once, then stop. Do not re-run it with other flags or on the host.
 3. Never work around a missing source or tool by installing on the host.
+
+## Idea tickets split or retried after the operator chose drop
+
+Pattern: an `item-idea-<sha>` ticket fails or is split twice, the brief
+recommends retry, and the operator answers drop. Retry and split are the wrong
+default here. The cause is usually a platform fault, not the idea.
+
+Steps:
+1. Before a second split or retry, check `yurei decisions -p craneq --all` for
+   an earlier drop on an idea ticket with the same failure.
+2. If one exists, recommend drop in `raise_decision` and mark it reversible.
+3. Do not split the ticket a second time. Record the failure once with
+   `report_progress` and stop.
