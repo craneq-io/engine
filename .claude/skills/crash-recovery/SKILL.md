@@ -1,6 +1,6 @@
 ---
 name: crash-recovery
-description: Use when a ticket run ends with error_during_execution, or a process-repair ticket is held for a launch fault. Stops repeat crashes.
+description: Use when a ticket run ends with error_during_execution or exited(1), or a process-repair ticket is held for a launch fault. Stops repeat crashes.
 ---
 
 # Crash recovery
@@ -21,3 +21,16 @@ Steps:
    controller and CLI versions match. Do not dispatch it again without that repair.
 4. Raise one decision with `raise_decision` only if no answer exists. Name the
    repair (select the exact account, or restore the socket path).
+
+## Runs that end `ticket: exited(1)`
+
+Pattern: the run exits with code 1 and $0.00 spent, often on feature or idea
+tickets held by an answered decision.
+
+Steps:
+1. Before any work, follow step 1 above for this ticket. If an answered hold
+   covers it, end the run with a `report_progress` note that names the decision.
+   Do not retry the build or the land step.
+2. If the first failing command is a build, land or tool call, record its exit
+   code once, then stop. Do not re-run it with other flags or on the host.
+3. Never work around a missing source or tool by installing on the host.
