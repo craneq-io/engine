@@ -1,6 +1,7 @@
 # First cited federal rule: 26 U.S.C. § 7703(a), 2024 edition
 
 Status: scope for review (ticket orch-987b359c, theme `cited-rule`). Written 2026-12-01 by the product department.
+Re-verified and corrected 2026-12-01 for ticket orch-2355050c (section 10).
 This file changes no engine code. It fixes what a second reviewer reproduces and what stays out of scope.
 
 ## 1. Choice
@@ -17,6 +18,11 @@ Why this rule and not another entry point already on `main`:
 | § 1001(a) `realized2024` | 1 granule | Applies to all taxpayers, not only individuals. Composes with `PropertyBasis`, which has five more sources. |
 | `PropertyBasis`, `Form8949` | 5 to 6 sources | Broadest source set. Form 8949 is a reporting worksheet, not a rule of the Code. |
 
+A second scope, `docs/scope/first-amended-rule-section-63c.md` on branch `yurei/orch-2d316d13`, picks § 63(c)
+because it has an enacted amendment. That test belongs to the `historical-replay` theme, and the operator placed that
+work under feature-70626e9f3ac4. For the `cited-rule` theme the first rule stays § 7703(a). Decision D-a43cb01d asks
+the operator to confirm; the agent proceeds with § 7703(a) until the answer arrives.
+
 § 7703(a) sits in subtitle F, but it states its own reach: part V of subchapter B of chapter 1 (the individual
 income tax) and provisions that refer to subsection (a). The engine models only that reach.
 
@@ -31,6 +37,7 @@ income tax) and provisions that refer to subsection (a). The engine models only 
 | Artifact SHA-256 | `e88d61d4c0c8709e650c77ae37a3a9b123b828a85d9407e0dbc58f31df811938` (5,649 bytes) |
 | Statute-text SHA-256 | `f900e8c0bd2df2be1e63ea2c50c8779b461c8596df8828223d3d706766351abe` (manifest field `statute_html_sha256`) |
 | Source repository pin | `craneq-io/tax-sources` at `29c82c2a6699dc098388d4b09aff661f254caaa5`, file `manifests/usc/26/7703/2024.json` |
+| Manifest file SHA-256 | `ff7e0fd8767c55036b4694bae427c004cebf449821fa3e7303b8f49fe1b000f0` (872 bytes, git blob `7d4b42430a3f87bd020a3e0d6a95763e46e82710`) |
 | Engine coverage period | Calendar taxable year 2024 only (`TaxPeriod.calendarYear 2024`). This is an implementation choice. |
 | Legal effective period of the text | **Unknown.** The manifest records `applicability_review.status: pending`, `effective_from: null`, `effective_until: null`. The domain review settles it. |
 
@@ -134,19 +141,23 @@ SHA-256, builds Lean v4.35.0 stage 1, and runs `lake build` on a clean `git arch
 job=<queue job id> engine=74d36eed591e9e3b8bba77d36da080d0fc97eef4 lean_source=eb6cafb7290e8bd5f2937522d8d804f58f02bafc
 ```
 
-The reviewer also confirms the source pin without trusting this file:
+The reviewer also confirms the source pin without trusting this file. The manifest file has its own digest. The
+artifact digest is a field inside it, so the two hashes differ:
 
 ```sh
-gh api 'repos/craneq-io/tax-sources/contents/manifests/usc/26/7703/2024.json?ref=29c82c2a6699dc098388d4b09aff661f254caaa5' \
-  --jq .content | base64 -d     # sha256 must equal e88d61d4…1938
+M='repos/craneq-io/tax-sources/contents/manifests/usc/26/7703/2024.json?ref=29c82c2a6699dc098388d4b09aff661f254caaa5'
+gh api "$M" --jq .content | base64 -d | shasum -a 256          # must print ff7e0fd8…00f0
+gh api "$M" --jq .content | base64 -d | grep '"sha256"'        # must show e88d61d4…1938
+gh api "$M" --jq .content | base64 -d | grep statute_html      # must show f900e8c0…51abe
 ```
 
 Re-hashing the GovInfo page itself, if wanted, runs as a queue job, never on the host. GovInfo may republish the page;
 a mismatch is recorded as a finding and never "fixed" by editing the pin.
 
-Known risks, not settled here: whether the queue accepts `sh toolchain/native-check.sh` as an activated native-pod
-command is unknown (feature-66902259b914 is blocked on this). The citation check in flight on feature-2d60d700d9bb
-will add a SourceRef-to-manifest step to this script when it lands.
+The queue accepts this command. Job `rj-1cb47245` ran it on `74d36eed` and printed "Build completed successfully
+(11 jobs)" and the receipt line above, exit 0 (feature-66902259b914, now done). The coverage record of that receipt is
+commit `f027731` on branch `yurei/feature-66902259b914`; `main` still shows `nativeCheck` as pending. The citation check
+on feature-2d60d700d9bb adds a SourceRef-to-manifest step to this script when it lands; it is not on `main` yet.
 
 ## 7. Two separate records
 
@@ -171,7 +182,8 @@ Title: **§ 7703(a) 2024: entry-point examples for every outcome, pinned in the 
 - Out of scope: § 7703(b), other entry points, and any domain judgment.
 
 Filed 2026-12-01 as idea `idea-79daad35` (untriaged). `yurei ticket upsert` returned `StoreError` twice, so the
-proposal went in through `yurei idea --no-triage`. Horizon: next. Release: unknown, since craneq has no release record yet.
+proposal went in through `yurei idea --no-triage`. Horizon: next. Release: `next` (cited-rule baseline), placed when
+intake turns the idea into a ticket. Section 10 records why no second item was filed.
 
 ## 9. Handoff (product to engineering, kind: spec)
 
@@ -185,3 +197,38 @@ console-control and agentd sockets. The same session could still write ideas wit
 - **Ticket:** orch-987b359c. **Branch:** `yurei/orch-987b359c`, pushed. **Build or gate:** none (one Markdown file).
 - **Open:** the effective period of the 2024 text (domain review); whether the queue accepts the native check command
   (feature-66902259b914); the MCP write transport for this session (idea filed with the same date).
+
+## 10. Re-verification for orch-2355050c (2026-12-01)
+
+Ticket orch-2355050c asked again for the first cited rule and its pinned scope. The agent kept the choice and wrote no
+new scope. It re-checked every pin, fixed one wrong reviewer step, and recorded what changed since orch-987b359c.
+
+| Pin | How the agent checked it | Result |
+| --- | --- | --- |
+| Engine revision | `git log origin/main` in the engine repo | `main` is still `74d36eed`. No rule code changed. |
+| Lean toolchain | `lean-toolchain`, `toolchain/sources.lock` | `v4.35.0`, archive digest `6747b099…307b`. Unchanged. |
+| Source repository | `gh api` compare of `29c82c2` with tax-sources `main` | `29c82c2` is 11 commits behind `main` (`b4fa3ac9`), not diverged. |
+| Manifest file | `gh api` contents at `29c82c2` and at `main` | Same git blob `7d4b424…` at both. File SHA-256 `ff7e0fd8…00f0`. |
+| Artifact digest | field `source.sha256` in the manifest | `e88d61d4…1938`, 5,649 bytes, edition 2024, current through 2025-01-06. |
+| Native check | operator answer on feature-66902259b914 | Job `rj-1cb47245` passed on `74d36eed`. |
+
+The GovInfo page itself was not re-hashed in this ticket. That stays a queue job (section 6).
+
+**Corrections.** Section 6 told the reviewer to hash the manifest file and expect the artifact digest. Those are two
+different values, so a careful reviewer would have reported a false mismatch. Section 6 now checks the file digest and
+the digest fields one by one, and section 2 pins the manifest file digest. Section 6 no longer lists the queue command
+as a risk. Section 1 names the § 63(c) scope and decision D-a43cb01d. Nothing else changed: callers, exclusions,
+unresolved facts, the twelve fictional examples and the tracer in section 8 stand as written.
+
+**Tracer filing.** On 2026-12-01 `yurei product roadmap add` refused a new item: "this review already filed 3 of 3
+roadmap items". The agent did not work around that cap. The tracer stays idea-79daad35, which the operator already
+named as engineering's next step (answer on orch-987b359c).
+
+**Handoff (product to engineering, kind: spec).**
+
+- **To engineering:** section 8 is the spec, as in section 9. Use the corrected section 6 commands from this branch.
+- **To quality:** feature-145692700866 keeps sections 2, 4 and 7 as its boundary, plus the corrected section 6.
+- **Ticket:** orch-2355050c. **Branch:** `yurei/orch-2355050c`, based on `yurei/orch-987b359c` (`54c4875`).
+  **Build or gate:** none (one Markdown file, no engine code).
+- **Open:** decision D-a43cb01d; the GovInfo re-hash; the effective period of the 2024 text (domain review). This file
+  reaches `main` only through a pull request with code-owner review. The receipt commit `f027731` is not on `main` yet.
