@@ -10,3 +10,7 @@ Operator-wide rules Yureisha keeps in this repo, in `.claude/rules/` (loaded aut
 
 Version and drift: `yurei harness status` (ADR 081).
 <!-- yurei:harness:end id=index.claude-md -->
+
+## Native build command
+
+Bare commands such as `true` or `perl` are rejected by the build queue. Wrap them in a shell: `yurei build -- /bin/sh -c true` for a queue check, or `yurei build -- /bin/sh -c 'sh toolchain/native-check.sh'` for the repo gate. Never run `lake` or `lean` on the host.
