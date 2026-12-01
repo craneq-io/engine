@@ -21,3 +21,16 @@ Steps:
    controller and CLI versions match. Do not dispatch it again without that repair.
 4. Raise one decision with `raise_decision` only if no answer exists. Name the
    repair (select the exact account, or restore the socket path).
+
+## Runs that end `ticket: exited(1)`
+
+Pattern: the run exits with code 1 and $0.00 spent, often on feature or idea
+tickets held by an answered decision (for example the harness bundle 1.1.0 hold).
+
+Steps:
+1. Before any work, run `memory_search` and `yurei decisions -p craneq --all` for
+   the ticket. If an answered hold covers it, end the run with a `report_progress`
+   note that names the decision. Do not retry the build or the land step.
+2. If the first failing command is a build, land or tool call, record its exit
+   code once, then stop. Do not re-run it with other flags or on the host.
+3. Never work around a missing source or tool by installing on the host.
