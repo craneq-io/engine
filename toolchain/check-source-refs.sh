@@ -10,11 +10,13 @@ trap 'rm -rf "$work"' EXIT
 lake env lean --run toolchain/SourceRefs.lean > "$work/refs.tsv"
 test -s "$work/refs.tsv"
 
-# Every RuleScope defined in the library must reach the emitter.
-defined=$(grep -rl 'def scope2024 : RuleScope' CraneQ | wc -l | tr -d ' ')
-emitted=$(cut -f2 "$work/refs.tsv" | sort -u | wc -l | tr -d ' ')
-test "$defined" = "$emitted" || {
-    echo "source refs: $defined RuleScope definitions but $emitted emitted; add the entry point to toolchain/SourceRefs.lean" >&2
+# The emitter must cover exactly the public entry points that coverage/rules.json records
+# (check-coverage.pl ties that record to the source). A new entry point fails here until it is listed.
+grep -o '"entryPoint": "[^"]*"' coverage/rules.json | sed 's/.*: "//; s/"$//' | sort -u > "$work/coverage-entries.txt"
+cut -f1 "$work/refs.tsv" | sort -u > "$work/emitted-entries.txt"
+cmp -s "$work/coverage-entries.txt" "$work/emitted-entries.txt" || {
+    echo 'source refs: entry points in coverage/rules.json and toolchain/SourceRefs.lean differ:' >&2
+    diff "$work/coverage-entries.txt" "$work/emitted-entries.txt" >&2 || true
     exit 1
 }
 
@@ -38,7 +40,7 @@ if python3 -I toolchain/check-source-refs.py --git-dir "$work/tax-sources.git" -
     echo 'source refs: synthetic broken reference was not detected' >&2
     exit 1
 fi
-grep -q 'FAIL entry=Section7703.evaluate2024 revision=.* manifest=manifests/usc/26/7703/2099.json' "$work/broken.err" || {
+grep -q 'FAIL entry=CraneQ.US.IRC.Section7703.evaluate2024 revision=.* manifest=manifests/usc/26/7703/2099.json' "$work/broken.err" || {
     echo 'source refs: failure did not name the entry and path' >&2
     cat "$work/broken.err" >&2
     exit 1
