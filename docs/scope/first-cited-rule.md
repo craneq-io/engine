@@ -132,7 +132,7 @@ Nothing is installed on the host, and no hosted CI is used.
 git clone https://github.com/craneq-io/engine.git && cd engine
 git checkout --detach 74d36eed591e9e3b8bba77d36da080d0fc97eef4
 git status --porcelain            # must print nothing
-yurei build -- sh toolchain/native-check.sh
+yurei build -- /bin/sh -c 'sh toolchain/native-check.sh'
 ```
 
 The script refuses a dirty checkout, runs `perl toolchain/check-coverage.pl`, verifies the five source archives by
@@ -155,7 +155,7 @@ gh api "$M" --jq .content | base64 -d | grep statute_html      # must show f900e
 Re-hashing the GovInfo page itself, if wanted, runs as a queue job, never on the host. GovInfo may republish the page;
 a mismatch is recorded as a finding and never "fixed" by editing the pin.
 
-The queue accepts this command. Job `rj-1cb47245` ran it on `74d36eed` and printed "Build completed successfully
+Job `rj-1cb47245` ran this native check on `74d36eed` and printed "Build completed successfully
 (11 jobs)" and the receipt line above, exit 0 (feature-66902259b914, now done). The coverage record of that receipt is
 commit `f027731` on branch `yurei/feature-66902259b914`; `main` still shows `nativeCheck` as pending. The citation check
 on feature-2d60d700d9bb adds a SourceRef-to-manifest step to this script when it lands; it is not on `main` yet.
@@ -178,7 +178,7 @@ Title: **§ 7703(a) 2024: entry-point examples for every outcome, pinned in the 
   existing `assess` examples.
 - Change no rule code. If a new example fails, stop and file the finding; do not change the rule to fit.
 - Update section 3 of this file with the merge commit, in the same PR.
-- Gate through the build queue (`yurei build -- sh toolchain/native-check.sh`). Record the receipt only through
+- Gate through the build queue (`yurei build -- /bin/sh -c 'sh toolchain/native-check.sh'`). Record the receipt only through
   feature-66902259b914 and the coverage record; leave `domainReview` untouched.
 - Out of scope: § 7703(b), other entry points, and any domain judgment.
 
@@ -289,3 +289,9 @@ No second tracer is filed. The handoff-spool fault already has its own idea, ide
   **Build or gate:** none (one Markdown file). `release_submit` is not on this session's socket.
 - **Open:** code-owner review of PR 14; the GovInfo re-hash; the effective period of the 2024 text (domain review);
   the operator's answer on dec-ca655274.
+
+**Later check, same day (retry run).** tax-sources `main` moved to `2460b21`, 13 commits ahead of the pin. The two new
+commits only add harness bundle 1.1.0. The manifest blob is still `7d4b424…` there, so every pin above stands. Sections
+6 and 8 now use the gate command the repo `CLAUDE.md` names, `yurei build -- /bin/sh -c 'sh toolchain/native-check.sh'`.
+The queue rejects some bare commands, and the receipt of `rj-1cb47245` does not record which form it ran.
+The engineering handoff was confirmed again as `H-agent-32794a1d-1dd`.
