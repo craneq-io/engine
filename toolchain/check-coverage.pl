@@ -67,16 +67,17 @@ for my $entry (@{ $doc->{entries} || [] }) {
         unless ref $period eq 'HASH' && defined $period->{calendarYear}
             && $period->{calendarYear} =~ /\A\d{4}\z/;
 
-    # Native compiler result: pending, or a passed receipt with its job and engine revision.
+    # Native compiler result: pending, or a passed receipt naming its engine revision.
+    # Public coverage records omit build job IDs.
     my $native = $entry->{nativeCheck} || {};
     my $nstatus = $native->{status} // '';
+    fail("$name: nativeCheck must not carry a jobId")
+        if exists $native->{jobId};
     if ($nstatus eq 'pending') {
         # No receipt fields may be filled in while pending.
-        fail("$name: nativeCheck is pending but names a job or revision")
-            if defined $native->{jobId} || defined $native->{engineRevision};
+        fail("$name: nativeCheck is pending but names a revision")
+            if defined $native->{engineRevision};
     } elsif ($nstatus eq 'passed') {
-        fail("$name: nativeCheck passed without a jobId")
-            unless defined $native->{jobId} && $native->{jobId} =~ $nonEmpty;
         fail("$name: nativeCheck passed without a 40-hex engineRevision")
             unless defined $native->{engineRevision} && $native->{engineRevision} =~ $hex40;
     } else {

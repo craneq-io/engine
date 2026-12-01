@@ -46,6 +46,13 @@ Before the bootstrap, the script runs `perl toolchain/check-coverage.pl`, which
 fails unless every public entry point has exactly one record in the
 [coverage record](coverage/rules.json).
 
+The first native check passed on engine revision
+`c696b7998ef5d53d42fcc35994a89848508fb2e6`. The queued job exited 0 and printed a
+receipt with Lean source commit `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`.
+Each public entry point's `nativeCheck` record in the coverage record names this
+engine revision. Build job identifiers are omitted from the public coverage record. Domain review is a separate record, and it stays `pending` for every
+entry point.
+
 ## Federal calendar-year 2024 exercises
 
 `CraneQ.Framework` gives each rule a jurisdiction, a supported taxable period
