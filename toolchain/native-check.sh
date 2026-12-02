@@ -28,7 +28,9 @@ export CC=/usr/bin/clang CXX=/usr/bin/clang++
 # source in sources.lock (cmake, libuv, ...) and the platform. It is built in place in
 # a content-addressed directory: libuv and Lean record absolute install paths, so the
 # directory cannot be renamed after the build.
-cache=${CRANEQ_TOOLCHAIN_CACHE:-/var/cache/yurei/craneq-toolchain}
+if test -n "${CRANEQ_TOOLCHAIN_CACHE:-}"; then cache=$CRANEQ_TOOLCHAIN_CACHE
+elif mkdir -p /var/cache/yurei/craneq-toolchain 2>/dev/null; then cache=/var/cache/yurei/craneq-toolchain
+else cache=${HOME:?}/.cache/craneq-toolchain; fi
 case "$cache" in /?*) ;; *) echo 'CRANEQ_TOOLCHAIN_CACHE must be an absolute path' >&2; exit 1;; esac
 patch_hash=$(shasum -a 256 toolchain/no-optional-tools.patch | cut -d' ' -f1)
 key=$(printf 'lean=%s\npatch=%s\nplatform=Darwin-arm64\n%s\n' "$commit" "$patch_hash" "$(cat toolchain/sources.lock)" |
@@ -144,4 +146,5 @@ git archive --output="$proof/engine.tar" "$revision"
 mkdir "$proof/engine"
 tar -xf "$proof/engine.tar" -C "$proof/engine"
 (cd "$proof/engine" && lake build)
+(cd "$proof/engine" && sh toolchain/check-source-refs.sh)
 printf 'job=%s engine=%s lean_source=%s toolchain=%s\n' "$YUREI_BUILD_JOB" "$revision" "$commit" "$key"
