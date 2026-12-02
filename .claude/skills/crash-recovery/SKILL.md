@@ -1,6 +1,6 @@
 ---
 name: crash-recovery
-description: Use when a ticket run ends with error_during_execution or exited(1), or a process-repair ticket is held for a launch fault. Stops repeat crashes.
+description: Use when a ticket run ends with error_during_execution or exited(1), a process-repair ticket is held for a launch fault, or an idea ticket (item-idea-<sha>) has failed or been split and a retry or split is about to be recommended. Stops repeat crashes and repeat splits.
 ---
 
 # Crash recovery
@@ -34,3 +34,19 @@ Steps:
 2. If the first failing command is a build, land or tool call, record its exit
    code once, then stop. Do not re-run it with other flags or on the host.
 3. Never work around a missing source or tool by installing on the host.
+
+## Idea tickets split or retried after the operator chose drop
+
+Pattern: an `item-idea-<sha>` ticket fails or is split twice, the brief
+recommends retry or split, and the operator answers drop. Four earlier
+decisions went this way. This section covers idea tickets that fail without
+a launch crash. Launch crashes follow the sections above.
+
+Steps:
+1. Before recommending a second split or retry, check
+   `yurei decisions -p craneq --all` for an earlier drop on an idea ticket
+   with the same failure.
+2. If one exists, recommend drop in `raise_decision`. State in the option
+   text that drop can be undone by re-filing the idea.
+3. Do not split the ticket a second time. Record the failure once with
+   `report_progress` and stop.
