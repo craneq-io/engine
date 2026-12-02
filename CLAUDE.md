@@ -18,4 +18,4 @@ Bare commands such as `true` or `perl` are rejected by the build queue. Wrap the
 
 The coverage check runs through the queue as `yurei build -- /bin/sh -c 'perl toolchain/check-coverage.pl'`. Bare `perl toolchain/check-coverage.pl` is rejected, so do not run it that way.
 
-This repo has no Python code and no `unittest` tests, so `python3 unittest` does not apply and fails. The supported test gate is `yurei build -- /bin/sh -c 'sh toolchain/native-check.sh'`.
+This repo has no Python code and no `unittest` tests, so `python3 -m unittest discover -s` (and any `python3 unittest` form) does not apply and fails. The supported test gate is `yurei build -- /bin/sh -c 'sh toolchain/native-check.sh'`.
