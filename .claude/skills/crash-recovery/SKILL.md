@@ -1,6 +1,6 @@
 ---
 name: crash-recovery
-description: Use when a ticket run ends with error_during_execution or exited(1), a process-repair ticket is held for a launch fault, or an idea ticket (item-idea-<sha>) or feature ticket (feature-<sha>) has failed or been split and a retry or split is about to be recommended. Stops repeat crashes and repeat splits.
+description: Use when a ticket run ends with error_during_execution or exited(1), when the agent is about to re-run the same command or wait on a build, gate or reply, a process-repair ticket is held for a launch fault, or an idea ticket (item-idea-<sha>) or feature ticket (feature-<sha>) has failed or been split and a retry or split is about to be recommended. Stops repeat crashes and repeat splits.
 ---
 
 # Crash recovery
@@ -21,6 +21,27 @@ Steps:
    controller and CLI versions match. Do not dispatch it again without that repair.
 4. Raise one decision with `raise_decision` only if no answer exists. Name the
    repair (select the exact account, or restore the socket path).
+
+## Runs that spend money, then end `ticket: error_during_execution`
+
+Pattern: the run starts and spends a little, then loops or stalls until it is
+cut off. Five runs went this way, on engineering and improve
+tickets. Usual loops: waiting on or polling a queued gate, re-running a
+command the build queue rejected, or re-reading the same files without a
+next step.
+
+Steps:
+1. Run a gate once through the queue: `yurei build -- /bin/sh -c '<command>'`.
+   Bare commands are rejected; wrap them as CLAUDE.md shows.
+2. Do not wait on, sleep for or poll a gate inside the run. If it has not
+   returned, commit the work, record the build job id with `report_progress`,
+   and end the run. Verification picks up the result.
+3. If the same command fails the same way twice, stop. Do not change flags,
+   run it on the host or try a third time. Record the error text once with
+   `report_progress` and end the run.
+4. If two tool calls in a row add no new fact, do the next concrete step from
+   the ticket's route, or end the run with a `report_progress` note that
+   names what blocks it.
 
 ## Runs that end `ticket: exited(1)`
 
