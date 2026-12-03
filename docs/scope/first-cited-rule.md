@@ -48,14 +48,15 @@ manifest at that revision holds the digests above. Fiscal years, and any year ot
 | Pin | Value |
 | --- | --- |
 | Engine repository | `https://github.com/craneq-io/engine.git` |
-| Engine revision | `c696b7998ef5d53d42fcc35994a89848508fb2e6` (merge of PR #10). Rule code last changed at `05ce64b`. |
+| Engine revision | `85c9964440a2f5ead17ef3eb76a2a6fbbb8c704e` (the § 7703(a) examples commit, native-gated). Rule code last changed at `05ce64b`. The merge commit of that PR replaces this pin in a follow-up change, because a PR cannot name its own merge commit. |
 | Lean toolchain | `leanprover/lean4:v4.35.0` (`lean-toolchain`), source commit `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` |
 | Lean source archive SHA-256 | `6747b099d03d3675f2716e7cf5924a16bfbf75822b13a3d36f51f933ffcc307b` (`toolchain/sources.lock`) |
 | Build dependencies | CMake 3.31.9, pkgconf 2.5.1, OpenSSL 3.5.5, libuv 1.52.1, each pinned by SHA-256 in `toolchain/sources.lock` |
 | External Lean packages | None (`lakefile.toml`) |
 
-When the engineering step in section 8 lands, the engine pin moves to its merge commit. That PR updates this table
-in the same change. A reviewer always reproduces the revision written here, never a moving branch.
+The engineering step in section 8 pins the revision its native gate ran on. Its merge commit is written here in a
+follow-up change after landing, since the merge commit does not exist inside the PR. A reviewer always reproduces the
+revision written here, never a moving branch.
 
 **arm64 Darwin check.** Every dependency builds from pinned source with Apple clang in the native Darwin arm64 pod.
 OpenSSL is configured as `darwin64-arm64-cc`, and the script asserts `uname -sm` is `Darwin arm64`. No dependency
@@ -102,22 +103,22 @@ whether the year-close default needs a separate input for a death after the year
 ## 5. Fictional examples
 
 All people and dates are invented. No example uses a real return, person or identifier.
-The "Today" column shows where each example lives at engine `c696b79`. Rows marked *to add* belong to the engineering step in section 8.
+The "Today" column shows where each example lives at engine `85c9964`. Rows marked *to add* were added by the engineering step in section 8.
 
 | Id | Fictional facts | Call | Expected | Today |
 | --- | --- | --- | --- | --- |
-| E1 | Filer A, married all of 2024, no decree, spouse alive | `evaluate2024`, no death, married w/o decree | `determined ⟨yearClose, married⟩` | `assess` only |
-| E2 | Filer B, final separate-maintenance decree in force on 2024-12-31 | no death, separated under decree | `determined ⟨yearClose, treatedAsUnmarried⟩` | `assess` only |
-| E3 | Filer C, spouse died 2024-10-15, married at death, unmarried at year end | death in year, `widowed` | `determined ⟨timeOfSpouseDeath, married⟩` | `assess` only |
+| E1 | Filer A, married all of 2024, no decree, spouse alive | `evaluate2024`, no death, married w/o decree | `determined ⟨yearClose, married⟩` | `assess`, `evaluate2024` |
+| E2 | Filer B, final separate-maintenance decree in force on 2024-12-31 | no death, separated under decree | `determined ⟨yearClose, treatedAsUnmarried⟩` | `assess`, `evaluate2024` |
+| E3 | Filer C, spouse died 2024-10-15, married at death, unmarried at year end | death in year, `widowed` | `determined ⟨timeOfSpouseDeath, married⟩` | `assess`, `evaluate2024` |
 | E4 | Filer D, spouse died in 2024 while separated under decree | death in year, separated under decree | `determined ⟨timeOfSpouseDeath, treatedAsUnmarried⟩` | `evaluate2024` |
-| E5 | Filer E, spouse died 2025-01-10, after the year closed | no death in year, married w/o decree | `determined ⟨yearClose, married⟩` | *to add* |
-| E6 | Filer F, moved out in March 2024, no decree | no death, married w/o decree | `determined ⟨yearClose, married⟩` | `assess` only (comment) |
-| E7 | Filer G, never married | no death, unmarried | `determined ⟨yearClose, treatedAsUnmarried⟩` | `assess` only |
+| E5 | Filer E, spouse died 2025-01-10, after the year closed | no death in year, married w/o decree | `determined ⟨yearClose, married⟩` | `evaluate2024` |
+| E6 | Filer F, moved out in March 2024, no decree | no death, married w/o decree | `determined ⟨yearClose, married⟩` | `assess`, `evaluate2024` (comment) |
+| E7 | Filer G, never married | no death, unmarried | `determined ⟨yearClose, treatedAsUnmarried⟩` | `assess`, `evaluate2024` |
 | E8 | Filer H, death timeline not yet established | death unresolved | `unresolved "spousal death timeline"` | `evaluate2024` |
-| E9 | Filer I, no spouse death, relationship evidence missing | no death, relationship unresolved | `unresolved "relationship at the selected time"` | *to add* |
-| E10 | Filer A's facts, calendar 2025 | federal 2025 | `outsideScope "taxable period"` | *to add* |
-| E11 | Filer A's facts, a state jurisdiction | `other "US-XX"`, 2024 | `outsideScope "jurisdiction"` | *to add* |
-| E12 | Filer A's facts, no jurisdiction given | none, 2024 | `unresolved "jurisdiction"` | *to add* |
+| E9 | Filer I, no spouse death, relationship evidence missing | no death, relationship unresolved | `unresolved "relationship at the selected time"` | `evaluate2024` |
+| E10 | Filer A's facts, calendar 2025 | federal 2025 | `outsideScope "taxable period"` | `evaluate2024` |
+| E11 | Filer A's facts, a state jurisdiction | `other "US-XX"`, 2024 | `outsideScope "jurisdiction"` | `evaluate2024` |
+| E12 | Filer A's facts, no jurisdiction given | none, 2024 | `unresolved "jurisdiction"` | `evaluate2024` |
 
 Each example is a Lean `example ... := rfl` in `CraneQTests.lean`, so a wrong result fails the build.
 
