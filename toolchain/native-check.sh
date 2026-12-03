@@ -33,7 +33,13 @@ elif mkdir -p /var/cache/yurei/craneq-toolchain 2>/dev/null; then cache=/var/cac
 else cache=${HOME:?}/.cache/craneq-toolchain; fi
 case "$cache" in /?*) ;; *) echo 'CRANEQ_TOOLCHAIN_CACHE must be an absolute path' >&2; exit 1;; esac
 patch_hash=$(shasum -a 256 toolchain/no-optional-tools.patch | cut -d' ' -f1)
-key=$(printf 'lean=%s\npatch=%s\nplatform=Darwin-arm64\n%s\n' "$commit" "$patch_hash" "$(cat toolchain/sources.lock)" |
+# The build recipe (every configure and cmake flag) is part of the key, so editing
+# build_toolchain below misses the cache.
+recipe=$(sed -n '/^build_toolchain() {$/,/^}$/p' toolchain/native-check.sh)
+test -n "$recipe" || { echo 'build_toolchain recipe not found' >&2; exit 1; }
+recipe_hash=$(printf '%s\n' "$recipe" | shasum -a 256 | cut -d' ' -f1)
+key=$(printf 'lean=%s %s\npatch=%s\nrecipe=%s\ncc=%s cxx=%s\nplatform=Darwin-arm64\n%s\n' \
+    "$commit" "$ref" "$patch_hash" "$recipe_hash" "$CC" "$CXX" "$(cat toolchain/sources.lock)" |
     shasum -a 256 | cut -c1-32)
 tc="$cache/$key"
 lock="$cache/$key.lock"
