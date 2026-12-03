@@ -1,6 +1,7 @@
 # Domain review: 26 U.S.C. § 7703(a), 2024 edition
 
-Status: independent domain review of the scope in `docs/scope/first-cited-rule.md`, as merged on `main`.
+Status: **on hold. The review stopped at its first step because section 8 has not landed on `main`.**
+The per-example verdicts this review owes (one for each section 8 example) are not given yet.
 Written 2026-12-02 by a quality reviewer who did not write the rule, the scope or the examples.
 This note covers legal scope only. It makes no compile claim.
 
@@ -13,16 +14,24 @@ the scope requires.
 | Item | Value |
 | --- | --- |
 | Scope doc | `docs/scope/first-cited-rule.md` on `main` at `2f72e6e` |
-| Examples reviewed | The section 5 table, E1 to E12, with its expected outcomes |
+| Examples reviewed | None from section 8 (not landed). Preliminary notes on the section 5 table, E1 to E12 |
 | Rule code read | `CraneQ/US/IRC/Section7703.lean` and `RuleScope.evaluate` in `CraneQ/Framework.lean`, on `main` |
 | Statute text | GovInfo granule `USCODE-2024-title26-subtitleF-chap79-sec7703`, page "United States Code, 2024 Edition" |
 | Source pin | `craneq-io/tax-sources` at `02fea4bcd27455446b9c1be853d52e18ad8dd860`, `manifests/usc/26/7703/2024.json` |
 
-**Section 8 has not landed.** On `main`, section 8 only proposes the engineering step. `CraneQTests.lean` on `main`
-holds `evaluate2024` examples for E4 and E8 only. The other ten examples exist in commit `85c9964`, which is not
-pushed and has no pull request. This review checks the expected outcomes in the section 5 table, which is on `main`.
-It does not treat the unlanded Lean examples as landed. When they land, a reviewer confirms each `example` matches
-the row reviewed here.
+**Section 8 has not landed. The review stops here for the section 8 examples.** On `main` at `2f72e6e`,
+section 8 is "Proposed engineering step" only. `CraneQTests.lean` on `main` holds `evaluate2024` examples for E4 and
+E8 only. The section 8 work is in two commits on an unmerged lane branch:
+
+- `85c9964` (test(7703): add evaluate2024 examples for every outcome), 63 lines in `CraneQTests.lean`;
+- `fcea541` (docs(7703): record native gate for the evaluate2024 examples), the branch head. It rewrites section 8 of
+  the scope doc and touches `coverage/rules.json`.
+
+That branch is not on the remote and has no pull request (checked 2026-12-02). Its name carries an internal id, so it
+is reported in the work tracker, not here. This review does not grade those examples as if they had landed.
+
+The checks below cover only what is on `main`: the statute text, the scope doc and its section 5 table. They are
+preliminary notes for the section 8 review. They do not replace it.
 
 **Pin checks.**
 
@@ -46,7 +55,10 @@ the row reviewed here.
 Source credit on the page: added Pub. L. 99-514, § 1301(j)(2)(A), Oct. 22, 1986. It was amended by Pub. L. 100-647
 (1988) and Pub. L. 108-311 (2004). Both amendment notes change only subsection (b)(1).
 
-## 3. Examples, checked against the statute
+## 3. Preliminary: section 5 table on `main` (not the section 8 review)
+
+This table is not the per-example verdict the review owes. Section 8 replaces these rows with Lean examples. Each one
+gets its own verdict once it lands.
 
 Verdicts: **agree**, **disagree** (with reason) or **unclear** (with the open fact). Rows E8 to E12 test engine scope
 and missing input. The statute does not decide them. They are checked against the scope doc's stated boundary instead.
@@ -66,7 +78,8 @@ and missing input. The statute does not decide them. They are checked against th
 | E11 | `outsideScope "jurisdiction"` | § 7703(a) is federal law; a state rule is out of scope. | agree (scope) |
 | E12 | `unresolved "jurisdiction"` | Matches `RuleScope.evaluate` when the year is 2024 and jurisdiction is missing. | agree (scope) |
 
-Totals: 12 agree, 0 disagree, 0 unclear. Five rows carry notes, listed in section 5 below.
+On the section 5 rows alone: 12 agree, 0 disagree, 0 unclear. Five rows carry notes, listed in section 5 below.
+This count is not the section 8 verdict.
 
 The section 4 open question "whether the year-close default needs a separate input for a death after the year ends"
 is answered by E5: no. (a)(1) ignores a death after the year closes, so the caller classifies it as no death
@@ -101,8 +114,8 @@ None of the findings changes an expected outcome.
 ## 6. Fictional data and privacy
 
 Every example uses an invented filer label (Filer A to Filer I), invented dates and a placeholder state code
-`US-XX`. No example holds a name, an identifier, an address, an amount or a real return. All twelve pass. None is
-flagged.
+`US-XX`. No example holds a name, an identifier, an address, an amount or a real return. All twelve section 5 rows pass. None is flagged.
+The section 8 examples still need this check once they land.
 
 ## 7. Record status
 
@@ -112,3 +125,12 @@ flagged.
 - R6 (the re-hash of the GovInfo page) is closed.
 
 The native check remains a separate record and is not touched by this review.
+
+## 8. What is left
+
+1. The section 8 lane branch is pushed, reviewed and merged to `main`.
+2. A reviewer grades each section 8 example against § 7703(a), citing subsection and paragraph: agree, disagree or
+   unclear. The same reviewer checks each one is fictional.
+3. R6 is closed.
+
+Until then this review stays on hold. Native compiler reproduction is still open and is not part of this review.
