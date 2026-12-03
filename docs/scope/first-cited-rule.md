@@ -22,8 +22,8 @@ A separate scope proposal picks § 63(c) because it has an enacted amendment. Th
 `historical-replay` theme and is planned there. For the `cited-rule` theme the first rule stays § 7703(a). The choice
 is reversible: work proceeds with § 7703(a) unless the project owner names another rule.
 
-§ 7703(a) sits in subtitle F, but it states its own reach: part V of subchapter B of chapter 1 (the individual
-income tax) and provisions that refer to subsection (a). The engine models only that reach.
+§ 7703(a) sits in subtitle F, but it states its own reach: part V of subchapter B of chapter 1 (deductions for
+personal exemptions, §§ 151 to 153) and provisions that refer to subsection (a). The engine models only that reach.
 
 ## 2. Provision, edition, period and artifact
 
@@ -93,6 +93,8 @@ returns `outsideScope`.
 | --- | --- |
 | Jurisdiction | `unresolved "jurisdiction"` |
 | Taxable period | `unresolved "taxable period"` |
+| Jurisdiction and taxable period | `unresolved "jurisdiction and taxable period"` |
+| Jurisdiction, with a taxable year other than 2024 | `outsideScope "taxable period"` |
 | Whether the spouse died during the year | `unresolved "spousal death timeline"` |
 | Relationship at the selected time | `unresolved "relationship at the selected time"` |
 
@@ -109,7 +111,7 @@ The "Today" column shows where each example lives at engine `85c9964`. Rows mark
 | --- | --- | --- | --- | --- |
 | E1 | Filer A, married all of 2024, no decree, spouse alive | `evaluate2024`, no death, married w/o decree | `determined ⟨yearClose, married⟩` | `assess`, `evaluate2024` |
 | E2 | Filer B, final separate-maintenance decree in force on 2024-12-31 | no death, separated under decree | `determined ⟨yearClose, treatedAsUnmarried⟩` | `assess`, `evaluate2024` |
-| E3 | Filer C, spouse died 2024-10-15, married at death, unmarried at year end | death in year, `widowed` | `determined ⟨timeOfSpouseDeath, married⟩` | `assess`, `evaluate2024` |
+| E3 | Filer C, spouse died 2024-10-15, married at death, unmarried at year end | death in year; `married` at the death, unmarried at year close | `determined ⟨timeOfSpouseDeath, married⟩` | `assess`, `evaluate2024` |
 | E4 | Filer D, spouse died in 2024 while separated under decree | death in year, separated under decree | `determined ⟨timeOfSpouseDeath, treatedAsUnmarried⟩` | `evaluate2024` |
 | E5 | Filer E, spouse died 2025-01-10, after the year closed | no death in year, married w/o decree | `determined ⟨yearClose, married⟩` | `evaluate2024` |
 | E6 | Filer F, moved out in March 2024, no decree | no death, married w/o decree | `determined ⟨yearClose, married⟩` | `assess`, `evaluate2024` (comment) |
