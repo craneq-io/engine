@@ -17,7 +17,7 @@ Version and drift: `yurei harness status` (ADR 081).
 
 Bare commands such as `true` or `perl` are rejected by the build queue. Wrap them in a shell: `yurei build -- /bin/sh -c true` for a queue check, or `yurei build -- /bin/sh -c 'sh toolchain/native-check.sh'` for the repo gate. Never run `lake` or `lean` on the host.
 
-Run `sh toolchain/native-check.sh` only through that queue command. Run bare on the host, it exits 1 with "requires a queued build job", because the script needs the queue's `YUREI_BUILD_JOB` and `K3SM_ROOTFS` variables and a native arm64 Darwin pod. If the queued native gate fails for lack of native capability, repair the capability; never fall back to running the gate on the host.
+Run the native gate only as `yurei build -- /bin/sh -c 'sh toolchain/native-check.sh'`. Bare on the host it exits 1 ("requires a queued build job"). If the queued gate lacks native capability, repair that capability; never run it on the host.
 
 The coverage check runs through the queue as `yurei build -- /bin/sh -c 'perl toolchain/check-coverage.pl'`. Bare `perl toolchain/check-coverage.pl` is rejected, so do not run it that way.
 
