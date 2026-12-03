@@ -113,3 +113,66 @@ example : columnH2024 ctx (some 120) none (some 0) = .unresolved "column (e)" :=
 example : columnH2024 ctx (some 120) (some 100) none = .unresolved "column (g)" := rfl
 
 end CraneQTests.Property
+
+namespace CraneQTests.Evaluate2024
+open CraneQ
+open CraneQ.US.IRC
+open CraneQ.US.IRC.Section7703
+
+-- Fictional entry-point examples from docs/scope/first-cited-rule.md, section 5.
+private def federal2024 : Context := ⟨some .usFederal, some (.calendarYear 2024)⟩
+
+private def widowedFacts : AssessmentTime → Relationship
+  | .timeOfSpouseDeath => .marriedWithoutQualifyingDecree
+  | .yearClose => .unmarried
+
+-- E1: married all of 2024, no decree, no spouse death.
+example : Section7703.evaluate2024 federal2024 .noSpouseDeathDuringYear
+    (fun _ => .marriedWithoutQualifyingDecree) =
+    .determined ⟨some .yearClose, .married⟩ := rfl
+
+-- E2: a final separate-maintenance decree is in force at year close.
+example : Section7703.evaluate2024 federal2024 .noSpouseDeathDuringYear
+    (fun _ => .legallySeparatedUnderQualifyingDecree) =
+    .determined ⟨some .yearClose, .treatedAsUnmarried⟩ := rfl
+
+-- E3: spouse died in the year; married at death, unmarried at year end.
+example : Section7703.evaluate2024 federal2024 .spouseDiedDuringYear widowedFacts =
+    .determined ⟨some .timeOfSpouseDeath, .married⟩ := rfl
+
+-- E5: the spouse died after the year closed. The rule takes no death date, so this
+-- call shape is the same as "no spouse death during the year".
+example : Section7703.evaluate2024 federal2024 .noSpouseDeathDuringYear
+    (fun _ => .marriedWithoutQualifyingDecree) =
+    .determined ⟨some .yearClose, .married⟩ := rfl
+
+-- E6: moved out in March 2024 with no decree. A physical move alone is not a decree,
+-- so the call matches E1.
+example : Section7703.evaluate2024 federal2024 .noSpouseDeathDuringYear
+    (fun _ => .marriedWithoutQualifyingDecree) =
+    .determined ⟨some .yearClose, .married⟩ := rfl
+
+-- E7: never married.
+example : Section7703.evaluate2024 federal2024 .noSpouseDeathDuringYear (fun _ => .unmarried) =
+    .determined ⟨some .yearClose, .treatedAsUnmarried⟩ := rfl
+
+-- E9: no spouse death, and the relationship evidence is missing.
+example : Section7703.evaluate2024 federal2024 .noSpouseDeathDuringYear (fun _ => .unresolved) =
+    .unresolved "relationship at the selected time" := rfl
+
+-- E10: the same facts for calendar 2025 are outside the 2024 scope.
+example : Section7703.evaluate2024 ⟨some .usFederal, some (.calendarYear 2025)⟩
+    .noSpouseDeathDuringYear (fun _ => .marriedWithoutQualifyingDecree) =
+    .outsideScope "taxable period" := rfl
+
+-- E11: a state jurisdiction is outside the federal rule.
+example : Section7703.evaluate2024 ⟨some (.other "US-XX"), some (.calendarYear 2024)⟩
+    .noSpouseDeathDuringYear (fun _ => .marriedWithoutQualifyingDecree) =
+    .outsideScope "jurisdiction" := rfl
+
+-- E12: no jurisdiction given.
+example : Section7703.evaluate2024 ⟨none, some (.calendarYear 2024)⟩
+    .noSpouseDeathDuringYear (fun _ => .marriedWithoutQualifyingDecree) =
+    .unresolved "jurisdiction" := rfl
+
+end CraneQTests.Evaluate2024
