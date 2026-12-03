@@ -1,6 +1,6 @@
 ---
 name: crash-recovery
-description: Use when a ticket run ends with error_during_execution or exited(1), a process-repair ticket is held for a launch fault, or an idea ticket (item-idea-<sha>) has failed or been split and a retry or split is about to be recommended. Stops repeat crashes and repeat splits.
+description: Use when a ticket run ends with error_during_execution or exited(1), a process-repair ticket is held for a launch fault, or an idea ticket (item-idea-<sha>) or feature ticket (feature-<sha>) has failed or been split and a retry or split is about to be recommended. Stops repeat crashes and repeat splits.
 ---
 
 # Crash recovery
@@ -50,3 +50,22 @@ Steps:
    text that drop can be undone by re-filing the idea.
 3. Do not split the ticket a second time. Record the failure once with
    `report_progress` and stop.
+
+## Feature tickets split or retried after the operator chose done or hold
+
+Pattern: a `feature-<sha>` ticket is split twice, the brief recommends retry,
+and the operator answers done or hold. Four earlier decisions went this way.
+The usual cause is that the commits are already on the lane and the repo gate
+already passed, so a retry or split repeats finished work.
+
+Steps:
+1. Before recommending a retry or a second split, check
+   `yurei decisions -p craneq --all` and `memory_search` for an earlier
+   done or hold answer on the same feature ticket. Match the feature id, and
+   also the lane branch name, because a split can change the ticket id.
+2. Confirm the lane commits exist and note the last gate result. If the gate
+   passed on the lane head, recommend done (verify and land). If the operator
+   held it, recommend hold. Do not recommend retry for either case.
+3. Do not split the ticket a second time. Record the state once with
+   `report_progress` and stop. Never write a split or retry recommendation as
+   the default brief option when an earlier done or hold answer exists.
