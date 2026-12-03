@@ -61,3 +61,9 @@ change; **info** needs no change; **pass** records a check that held.
 
 - Section 7 reproduction (native runs at both revisions): out of scope for a domain review.
 - Section 4 callers were checked only against the statute and the existing result strings, not by running anything.
+
+## 4. Who applies the findings
+
+ASSUMPTION: this review records findings only and leaves `first-historical-replay.md` unchanged. The scope's author
+(product) applies R2, R3, R6, R7, R11 and R12 in a later commit on this branch, before engineering starts. If product
+asks the reviewer to apply them instead, that is one follow-up docs commit; nothing here blocks it.
