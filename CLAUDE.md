@@ -15,6 +15,8 @@ Version and drift: `yurei harness status` (ADR 081).
 
 ## Native build command
 
+Run `true` only as `yurei build -- /bin/sh -c true`, which is the queue check. Bare `true` is refused by the queue, and this repo has no `true` target.
+
 Bare commands such as `true` or `perl` are rejected by the build queue. Wrap them in a shell: `yurei build -- /bin/sh -c true` for a queue check, or `yurei build -- /bin/sh -c 'sh toolchain/native-check.sh'` for the repo gate. Never run `lake` or `lean` on the host.
 
 Run the native gate only as `yurei build -- /bin/sh -c 'sh toolchain/native-check.sh'`. Bare on the host it exits 1 ("requires a queued build job"). If the queued gate lacks native capability, repair that capability; never run it on the host.
