@@ -23,11 +23,13 @@
     "wordmark": "CraneQ Engine",
     "eyebrow": "LEAN 4 TAX ENGINE  \u00b7  ZERO EXTERNAL DEPS",
     "mark": {
-      "svg_file": "../crane-mark.svg",
+      "svg_file": "../crane-animated.svg",
       "preserve_colors": true,
       "tile_from": "#1c473e",
       "tile_to": "#0d221e",
-      "tile_border": "#3a7567"
+      "tile_border": "#3a7567",
+      "tile_sheen": "#e2c275",
+      "tile_sheen_dur": "7.5s"
     },
     "headline": [
       "26 U.S.C. in Lean 4.",
@@ -67,8 +69,9 @@
         "title": "STATE",
         "sub": "tri-valued"
       },
-      "status": "determined \u00b7 unresolved \u00b7 out-of-scope",
-      "status_accent": "teal"
+      "status": "tri-valued \u00b7 pinned source refs",
+      "status_accent": "teal",
+      "status_pulse": true
     }
   },
   "nav": [

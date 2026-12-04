@@ -1,6 +1,6 @@
 <!-- markframe:start -->
 <p align="center">
-  <img src="./brand/readme/hero.svg" width="100%" alt="Header"/>
+  <img src="./brand/readme/hero.svg" width="100%" alt="CraneQ Engine -- 26 U.S.C. in Lean 4. Pinned &amp; verifiable."/>
 </p>
 
 <p align="center">
