@@ -41,7 +41,7 @@ image. It downloads and verifies the five source archives in
 OpenSSL, libuv and Lean under a job-local temporary directory. An explicit patch
 disables the upstream optional CaDiCaL and leantar downloads. The examples use
 neither tool. The script runs the stage 1 Lake against a clean copy of the
-committed engine and prints the job ID and source revisions after success.
+committed engine and prints the source revisions after success.
 Before the bootstrap, the script runs `perl toolchain/check-coverage.pl`, which
 fails unless every public entry point has exactly one record in the
 [coverage record](coverage/rules.json).

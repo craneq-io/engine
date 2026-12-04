@@ -138,7 +138,7 @@ The script refuses a dirty checkout, runs `perl toolchain/check-coverage.pl`, ve
 SHA-256, builds Lean v4.35.0 stage 1, and runs `lake build` on a clean `git archive` of the revision. A pass ends with:
 
 ```
-job=<queue job id> engine=c696b7998ef5d53d42fcc35994a89848508fb2e6 lean_source=eb6cafb7290e8bd5f2937522d8d804f58f02bafc
+engine=c696b7998ef5d53d42fcc35994a89848508fb2e6 lean_source=eb6cafb7290e8bd5f2937522d8d804f58f02bafc
 ```
 
 The reviewer also confirms the source pin without trusting this file. The manifest file has its own digest. The

@@ -68,7 +68,7 @@ for my $entry (@{ $doc->{entries} || [] }) {
             && $period->{calendarYear} =~ /\A\d{4}\z/;
 
     # Native compiler result: pending, or a passed receipt naming its engine revision.
-    # Public coverage records omit build job IDs.
+    # Public coverage records must omit build job identifiers.
     my $native = $entry->{nativeCheck} || {};
     my $nstatus = $native->{status} // '';
     fail("$name: nativeCheck must not carry a jobId")
