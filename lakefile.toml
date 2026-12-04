@@ -1,9 +1,13 @@
 name = "craneq"
 version = "0.1.0"
-defaultTargets = ["CraneQ", "CraneQTests"]
+defaultTargets = ["CraneQ", "CraneQTests", "craneq-witness"]
 
 [[lean_lib]]
 name = "CraneQ"
 
 [[lean_lib]]
 name = "CraneQTests"
+
+[[lean_exe]]
+name = "craneq-witness"
+root = "CraneQWitness"
