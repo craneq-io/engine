@@ -1,3 +1,26 @@
+<!-- markframe:start -->
+<p align="center">
+  <img src="./brand/readme/hero.svg" width="100%" alt="Header"/>
+</p>
+
+<p align="center">
+  <a href="CraneQ/US/IRC/Section7703.lean"><img src="./brand/readme/nav-section-7703.svg" alt="Section 7703"/></a>&nbsp;
+  <a href="coverage/rules.json"><img src="./brand/readme/nav-coverage.svg" alt="Coverage"/></a>&nbsp;
+  <a href="CraneQTests.lean"><img src="./brand/readme/nav-tests.svg" alt="Tests"/></a>&nbsp;
+  <a href="#build-and-check"><img src="./brand/readme/nav-build-check.svg" alt="Build &amp; Check"/></a>
+</p>
+
+<p align="center">
+  <a href="CraneQ/US/IRC/Section7703.lean"><img src="./brand/readme/card-marital-status-pilot.svg" width="48.8%" alt="Marital Status Pilot"/></a>&nbsp;
+  <a href="#federal-calendar-year-2024-exercises"><img src="./brand/readme/card-63-1001-exercises.svg" width="48.8%" alt="§ 63 &amp; § 1001 Exercises"/></a>
+  <br/>
+  <a href="CraneQ/US/IRC/PropertyBasis.lean"><img src="./brand/readme/card-propertybasis-form-8949.svg" width="48.8%" alt="PropertyBasis &amp; Form 8949"/></a>&nbsp;
+  <a href="coverage/rules.json"><img src="./brand/readme/card-native-build-source-checks.svg" width="48.8%" alt="Native Build &amp; Source Checks"/></a>
+</p>
+
+---
+<!-- markframe:end -->
+
 # CraneQ Engine
 
 CraneQ translates provisions of the US tax code into Lean definitions with traceable sources and examples. Its first module models a small question: *when do we examine a person's marital status, and what does a qualifying legal-separation decree do to the result?*
