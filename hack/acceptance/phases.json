@@ -1,0 +1,27 @@
+{
+  "schema": "phases-manifest/v1",
+  "note": "Dispatched by hack/ci.sh using core Perl (zero Python or host Lean). M0 and M1 run without Lean; M2 executes toolchain/native-check.sh strictly inside a Darwin arm64 container pod (CRANEQ_POD_GATE=1).",
+  "gates": [
+    {
+      "phase": "M0",
+      "gate": "hack/acceptance/m0.sh",
+      "skeleton": false,
+      "manual": false,
+      "requires": ["perl"]
+    },
+    {
+      "phase": "M1",
+      "gate": "hack/acceptance/m1.sh",
+      "skeleton": false,
+      "manual": false,
+      "requires": ["perl"]
+    },
+    {
+      "phase": "M2",
+      "gate": "hack/acceptance/m2.sh",
+      "skeleton": true,
+      "manual": true,
+      "requires": ["darwin-arm64-pod"]
+    }
+  ]
+}
