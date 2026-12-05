@@ -1,0 +1,147 @@
+{
+  "palette": "warm-paper",
+  "palette_overrides": {
+    "bg": "#fcf2dd",
+    "card": "#f6e9cc",
+    "subcard": "#efe0be",
+    "chip": "#f5e7c9",
+    "border": "#c9bc9e",
+    "border_light": "#b5a584",
+    "fg": "#163e37",
+    "muted": "#365950",
+    "dim": "#5b746a",
+    "cyan": "#9c5616",
+    "blue": "#27665a",
+    "violet": "#6b4928",
+    "teal": "#1b5c4e",
+    "amber": "#b06518",
+    "coral": "#b83c18"
+  },
+  "attribution": false,
+  "divider": true,
+  "hero": {
+    "wordmark": "CraneQ Engine",
+    "eyebrow": "LEAN 4 TAX ENGINE  \u00b7  ZERO EXTERNAL DEPS",
+    "mark": {
+      "svg_file": "../crane-animated.svg",
+      "preserve_colors": true,
+      "full_bleed": true,
+      "tile_from": "#f6d99a",
+      "tile_to": "#e2b568",
+      "tile_border": "#a87734",
+      "tile_sheen": "#fff6dc",
+      "tile_sheen_dur": "7.5s"
+    },
+    "headline": [
+      "26 U.S.C. in Lean 4.",
+      "Pinned & verifiable."
+    ],
+    "headline_second_accent": "cyan",
+    "subtitle": [
+      "Executable US tax-code provisions tied to immutable source manifests.",
+      "Boundary equalities checked by Lake; domain review tracked separately."
+    ],
+    "chips": [
+      {
+        "label": "Lean v4.35.0 Pin",
+        "accent": "cyan"
+      },
+      {
+        "label": "Zero Lean Deps",
+        "accent": "blue"
+      },
+      {
+        "label": "Coverage Ledger",
+        "accent": "teal"
+      }
+    ],
+    "schematic": {
+      "title": "VERIFIED EVALUATION",
+      "left": {
+        "title": "FACTS",
+        "sub": "scope + year"
+      },
+      "center": {
+        "title": "CRANEQ",
+        "sub1": "Lean 4 rule",
+        "sub2": "SourceRef"
+      },
+      "right": {
+        "title": "STATE",
+        "sub": "tri-valued"
+      },
+      "status": "tri-valued \u00b7 pinned source refs",
+      "status_accent": "teal",
+      "status_pulse": true
+    },
+    "alt": "CraneQ Engine -- 26 U.S.C. in Lean 4. Pinned & verifiable."
+  },
+  "nav": [
+    {
+      "label": "Section 7703",
+      "url": "CraneQ/US/IRC/Section7703.lean",
+      "accent": "cyan"
+    },
+    {
+      "label": "Coverage",
+      "url": "coverage/rules.json",
+      "accent": "blue"
+    },
+    {
+      "label": "Tests",
+      "url": "CraneQTests.lean",
+      "accent": "teal"
+    },
+    {
+      "label": "Build & Check",
+      "url": "#build-and-check",
+      "accent": "amber"
+    }
+  ],
+  "cards": [
+    {
+      "eyebrow": "26 U.S.C. \u00a7 7703(A)  \u00b7  2024",
+      "title": "Marital Status Pilot",
+      "accent": "cyan",
+      "url": "CraneQ/US/IRC/Section7703.lean",
+      "lines": [
+        "Models assessment timing on spousal death and the",
+        "effect of qualifying legal-separation decrees."
+      ],
+      "footer": "CRANEQ/US/IRC/SECTION7703.LEAN"
+    },
+    {
+      "eyebrow": "CALENDAR 2024  \u00b7  FRAMEWORK",
+      "title": "\u00a7 63 & \u00a7 1001 Exercises",
+      "accent": "blue",
+      "url": "#federal-calendar-year-2024-exercises",
+      "lines": [
+        "Standard deduction (basic + additional) and signed",
+        "realized brokerage gain/loss in exact USD cents."
+      ],
+      "footer": "SYNTHETIC BOUNDARY EQUALITIES"
+    },
+    {
+      "eyebrow": "BASIS & WORKSHEET  \u00b7  2024",
+      "title": "PropertyBasis & Form 8949",
+      "accent": "teal",
+      "url": "CraneQ/US/IRC/PropertyBasis.lean",
+      "lines": [
+        "Cash-purchase and post-1920 gift basis rules paired",
+        "with whole-dollar Form 8949 column (h) logic."
+      ],
+      "footer": "CRANEQ/US/FORMS/FORM8949.LEAN"
+    },
+    {
+      "eyebrow": "TOOLCHAIN  \u00b7  RECEIPTS",
+      "title": "Native Build & Source Checks",
+      "accent": "amber",
+      "url": "coverage/rules.json",
+      "lines": [
+        "Bootstraps pinned Lean 4 from source, validates",
+        "coverage/rules.json, and resolves every SourceRef."
+      ],
+      "footer": "SH TOOLCHAIN/NATIVE-CHECK.SH"
+    }
+  ]
+}
