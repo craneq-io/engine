@@ -25,8 +25,8 @@ export CC=/usr/bin/clang CXX=/usr/bin/clang++
 
 # The toolchain (cmake, pkgconf, openssl, libuv, patched Lean 4) is built from source
 # once per key and reused. The key covers the Lean commit, the patch hash, the build
-# recipe, the compiler paths, every pinned source in sources.lock and the platform. It is
-# built in place in a content-addressed directory: libuv and Lean record absolute install
+# recipe, the compiler and SDK identity, every pinned source in sources.lock and the platform.
+# It is built in place in a content-addressed directory: libuv and Lean record absolute install
 # paths, so the directory cannot be renamed after the build.
 #
 # A build of an untrusted ref must never write to the shared cache. The build queue names
@@ -56,20 +56,33 @@ patch_hash=$(shasum -a 256 toolchain/no-optional-tools.patch | cut -d' ' -f1)
 recipe=$(sed -n '/^build_toolchain() {$/,/^}$/p' toolchain/native-check.sh)
 test -n "$recipe" || { echo 'build_toolchain recipe not found' >&2; exit 1; }
 recipe_hash=$(printf '%s\n' "$recipe" | shasum -a 256 | cut -d' ' -f1)
-key=$(printf 'lean=%s %s\npatch=%s\nrecipe=%s\ncc=%s cxx=%s\nplatform=Darwin-arm64\n%s\n' \
-    "$commit" "$ref" "$patch_hash" "$recipe_hash" "$CC" "$CXX" "$(cat toolchain/sources.lock)" |
+# Same compiler path, new Xcode: hash the compiler versions and the SDK's availability macros.
+identity=$("$CC" --version && "$CXX" --version && printf '#include <Availability.h>\n' | "$CC" -E -dM -x c -)
+key=$(printf 'lean=%s %s\npatch=%s\nrecipe=%s\ncc=%s cxx=%s\ncompiler=%s\nplatform=Darwin-arm64\n%s\n' \
+    "$commit" "$ref" "$patch_hash" "$recipe_hash" "$CC" "$CXX" "$identity" "$(cat toolchain/sources.lock)" |
     shasum -a 256 | cut -c1-32)
 tc="$cache/$key"
 lock="$cache/$key.lock"
 mkdir -p "$cache"
 
-# Hash verification: complete marker, matching key, every installed file matching the
-# manifest, and no extra files.
+# One line per installed file (hash) and symlink (target, plus the hash of a file target).
+manifest() (
+    cd "$tc" || exit 1
+    {
+        find prefix lean-build/stage1 -type f -print0 | xargs -0 shasum -a 256
+        find prefix lean-build/stage1 -type l | while IFS= read -r link; do
+            if test -f "$link"; then digest=$(shasum -a 256 < "$link"); else digest=-; fi
+            printf 'link %s -> %s %s\n' "$link" "$(readlink "$link")" "$digest"
+        done
+    } | LC_ALL=C sort
+)
+
+# Hash verification: complete marker, matching key, and an installed tree identical to the
+# manifest (no changed, missing or extra files or links).
 verify_toolchain() {
     test -f "$tc/COMPLETE" && test "$(cat "$tc/KEY" 2>/dev/null)" = "$key" &&
         test -x "$tc/lean-build/stage1/bin/lake" && test -x "$tc/lean-build/stage1/bin/lean" &&
-        (cd "$tc" && shasum -a 256 -c --quiet MANIFEST >/dev/null 2>&1) &&
-        test "$(cd "$tc" && find prefix lean-build/stage1 -type f | wc -l | tr -d ' ')" = "$(wc -l < "$tc/MANIFEST" | tr -d ' ')"
+        manifest 2>/dev/null | cmp -s - "$tc/MANIFEST"
 }
 
 build_toolchain() {
@@ -113,53 +126,48 @@ build_toolchain() {
     for d in cmake pkgconf openssl libuv uv-build; do rm -rf "${src:?}/$d"; done
     rm -f "$src"/*.archive
     printf '%s\n' "$key" > "$tc/KEY"
-    (cd "$tc" && find prefix lean-build/stage1 -type f | LC_ALL=C sort | while read -r f; do shasum -a 256 "$f"; done > MANIFEST)
+    manifest > "$tc/MANIFEST"
     : > "$tc/COMPLETE"
 }
 
-held=0
-heartbeat=
+building=0
 proof=
-release_lock() {
-    test -z "$heartbeat" || kill "$heartbeat" 2>/dev/null || true
-    heartbeat=
-    if test "$held" = 1; then rm -rf "${lock:?}"; held=0; fi
-}
 cleanup() {
     # A build this run started but did not finish leaves nothing reusable behind.
-    if test "$held" = 1 && ! test -f "$tc/COMPLETE"; then rm -rf "${tc:?}"; fi
-    release_lock
+    if test "$building" = 1; then rm -rf "${tc:?}"; fi
     test -z "$proof" || rm -rf "${proof:?}"
     test -z "$throwaway" || rm -rf "${throwaway:?}"
 }
 trap cleanup EXIT
 trap 'exit 1' INT TERM
 
+# Kernel file lock on descriptor 9, taken through perl so this shell keeps holding it.
+# Mode 1 is shared (use the toolchain), mode 2 is exclusive (build it). The system drops the
+# lock when the run and its children exit or die, so there is never a stale lock to remove.
+lock_toolchain() {
+    perl -e 'alarm 10800; open(my $fh, ">&=", 9) or die "lock descriptor: $!\n"; flock($fh, $ARGV[0]) or die "lock: $!\n"' "$1" ||
+        { echo "could not lock toolchain $key" >&2; exit 1; }
+}
+exec 9>>"$lock"
+
 start=$(date +%s)
-waited=0
-while :; do
-    if verify_toolchain; then echo "toolchain cache hit: $key"; break; fi
-    # mkdir is atomic: exactly one run per key builds, the others wait.
-    if mkdir "$lock" 2>/dev/null; then
-        held=1
-        ( while :; do touch "$lock/heartbeat"; sleep 30; done ) &
-        heartbeat=$!
-        # Another run may have finished between the check and the lock.
-        if verify_toolchain; then release_lock; echo "toolchain cache hit: $key"; break; fi
+lock_toolchain 1
+if verify_toolchain; then echo "toolchain cache hit: $key"
+else
+    # Exactly one run per key builds. The others wait here, then find it built.
+    lock_toolchain 2
+    if verify_toolchain; then echo "toolchain cache hit: $key"
+    else
         if test -e "$tc"; then echo "cached toolchain failed verification: rebuilding $key"
         else echo "toolchain cache miss: building $key"; fi
-        build_toolchain
-        release_lock
-        break
+        building=1
+        # Subshell: the build's TMPDIR (deleted when it ends), PATH and pkg-config settings
+        # must not reach the proof run, which then sees the same environment on hit and miss.
+        (build_toolchain)
+        building=0
     fi
-    # Another run holds the lock: wait for it; take over if its heartbeat went silent.
-    if test -d "$lock" && test -z "$(find "$lock" -mmin -10 2>/dev/null)"; then
-        echo "stale toolchain lock for $key; removing" >&2
-        rm -rf "${lock:?}"
-    fi
-    test "$waited" -lt 10800 || { echo "timed out waiting for toolchain build $key" >&2; exit 1; }
-    sleep 15; waited=$((waited + 15))
-done
+    lock_toolchain 1
+fi
 echo "toolchain ready in $(( $(date +%s) - start ))s: $tc"
 
 export PATH="$tc/lean-build/stage1/bin:$tc/prefix/bin:$PATH"
@@ -172,4 +180,11 @@ mkdir "$proof/engine"
 tar -xf "$proof/engine.tar" -C "$proof/engine"
 (cd "$proof/engine" && lake build)
 (cd "$proof/engine" && sh toolchain/check-source-refs.sh)
+# Using the toolchain must leave it unchanged, or the next run could not reuse it.
+verify_toolchain || {
+    echo "toolchain failed verification after the proof run: $key" >&2
+    manifest | diff "$tc/MANIFEST" - | head -n 20 >&2
+    exit 1
+}
+echo "toolchain verified after use; total $(( $(date +%s) - start ))s"
 printf 'engine=%s lean_source=%s toolchain=%s\n' "$revision" "$commit" "$key"
