@@ -1,5 +1,5 @@
 ---
-schema: craneq.project-charter/v1
+schema: yurei.project-charter/v1
 version: 1
 purpose:
   statement: Translate United States tax provisions into an open-source Lean engine and maintain those translations as the law changes.
