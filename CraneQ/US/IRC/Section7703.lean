@@ -80,4 +80,26 @@ def evaluate2024 (ctx : Context) (death : DeathEvidence)
     | some _, .unresolved => .unresolved "relationship at the selected time"
     | some _, _ => .determined result
 
+/-- § 7703(a)(1): the selected time is exactly the time chosen by the death evidence. -/
+theorem time_from_death_evidence (death : DeathEvidence)
+    (factsAt : AssessmentTime → Relationship) :
+    (assess death factsAt).time = assessmentTime death := by
+  cases death <;> rfl
+
+/-- § 7703(a)(1): unresolved death evidence selects no time and stays unresolved. -/
+theorem unresolved_death_evidence (factsAt : AssessmentTime → Relationship) :
+    assess .unresolved factsAt = ⟨none, .unresolved⟩ := rfl
+
+/-- § 7703(a)(2): after a spouse death, only the facts at the time of death matter. -/
+theorem death_snapshot (f g : AssessmentTime → Relationship)
+    (h : f .timeOfSpouseDeath = g .timeOfSpouseDeath) :
+    assess .spouseDiedDuringYear f = assess .spouseDiedDuringYear g := by
+  simp only [assess, assessmentTime, h]
+
+/-- § 7703(a)(2): with no spouse death, only the facts at year close matter. -/
+theorem year_close_snapshot (f g : AssessmentTime → Relationship)
+    (h : f .yearClose = g .yearClose) :
+    assess .noSpouseDeathDuringYear f = assess .noSpouseDeathDuringYear g := by
+  simp only [assess, assessmentTime, h]
+
 end CraneQ.US.IRC.Section7703
