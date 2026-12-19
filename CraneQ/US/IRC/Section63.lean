@@ -27,14 +27,14 @@ inductive DeductionCase where
   | specialTreatment
   deriving Repr, DecidableEq
 
-private def basicAmount : BasicCategory → Nat
-  | .jointReturn | .qualifyingSurvivingSpouse => 2 * 14600
-  | .headOfHousehold => 21900
-  | .other => 14600
+private def basicAmount : BasicCategory → Dollars
+  | .jointReturn | .qualifyingSurvivingSpouse => ⟨2 * 14600⟩
+  | .headOfHousehold => ⟨21900⟩
+  | .other => ⟨14600⟩
 
 /-- Basic standard deduction in whole dollars for the supported population. -/
 def basic2024 (ctx : Context) (eligibility : Option DeductionCase)
-    (category : Option BasicCategory) : Outcome Nat :=
+    (category : Option BasicCategory) : Outcome Dollars :=
   scope2024.evaluate ctx fun _ =>
     match eligibility, category with
     | none, _ => .unresolved "ordinary deduction eligibility"
@@ -45,13 +45,13 @@ def basic2024 (ctx : Context) (eligibility : Option DeductionCase)
 /-- § 63(c)(1) composition only. The caller establishes the entire § 63(c)(3)
 additional amount independently, including an explicit zero where appropriate. -/
 def standard2024 (ctx : Context) (eligibility : Option DeductionCase)
-    (category : Option BasicCategory) (additional : Option Nat) : Outcome Nat :=
+    (category : Option BasicCategory) (additional : Option Dollars) : Outcome Dollars :=
   match basic2024 ctx eligibility category with
   | .outsideScope why => .outsideScope why
   | .unresolved why => .unresolved why
   | .determined basic =>
     match additional with
     | none => .unresolved "additional deduction amount"
-    | some amount => .determined (basic + amount)
+    | some amount => .determined ⟨basic.val + amount.val⟩
 
 end CraneQ.US.IRC.Section63

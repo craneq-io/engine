@@ -23,27 +23,27 @@ Amounts are USD cents. An explicit zero establishes no adjustment. -/
 inductive BasisFacts where
   /-- Ordinary cash purchase. The only later adjustments are established capital
   additions under §1016(a)(1), net of its exclusions. No lot allocation is required. -/
-  | ordinaryPurchase (cost capitalAdditions : Option Nat)
+  | ordinaryPurchase (cost capitalAdditions : Option Cents)
   /-- Outright gift after 1920. Carryover basis includes pre-gift adjustments.
   No applicable gift-tax increase, later adjustment or special transfer rule. -/
-  | outrightGift (carryoverBasis giftDateFMV : Option Nat)
+  | outrightGift (carryoverBasis giftDateFMV : Option Cents)
   | unclassified
   | specialTreatment
   deriving Repr, DecidableEq
 
 structure AdjustedBasis where
-  gainCents : Nat
-  lossCents : Nat
+  gainCents : Cents
+  lossCents : Cents
   deriving Repr, DecidableEq
 
 def adjusted2024 (ctx : Context) (facts : BasisFacts) : Outcome AdjustedBasis :=
   scope2024.evaluate ctx fun _ =>
     match facts with
     | .ordinaryPurchase (some cost) (some additions) =>
-      .determined ⟨cost + additions, cost + additions⟩
+      .determined ⟨⟨cost.val + additions.val⟩, ⟨cost.val + additions.val⟩⟩
     | .ordinaryPurchase none _ => .unresolved "purchase cost"
     | .ordinaryPurchase _ none => .unresolved "capital additions"
-    | .outrightGift (some basis) (some fmv) => .determined ⟨basis, min basis fmv⟩
+    | .outrightGift (some basis) (some fmv) => .determined ⟨basis, ⟨min basis.val fmv.val⟩⟩
     | .outrightGift none _ => .unresolved "carryover basis"
     | .outrightGift _ none => .unresolved "gift-date fair market value"
     | .unclassified => .unresolved "basis treatment"
@@ -51,7 +51,8 @@ def adjusted2024 (ctx : Context) (facts : BasisFacts) : Outcome AdjustedBasis :=
 
 /-- Realized result before recognition, character and deduction limits. For a gift
 with two bases, the interval between them yields neither gain nor loss. -/
-def realized2024 (ctx : Context) (proceeds : Option Nat) (facts : BasisFacts) : Outcome Int :=
+def realized2024 (ctx : Context) (proceeds : Option Cents) (facts : BasisFacts) :
+    Outcome SignedCents :=
   match adjusted2024 ctx facts with
   | .unresolved why => .unresolved why
   | .outsideScope why => .outsideScope why
@@ -62,8 +63,10 @@ def realized2024 (ctx : Context) (proceeds : Option Nat) (facts : BasisFacts) : 
       match proceeds with
       | none => .unresolved "amount realized"
       | some p =>
-        if p > basis.gainCents then .determined (Int.ofNat p - Int.ofNat basis.gainCents)
-        else if p < basis.lossCents then .determined (Int.ofNat p - Int.ofNat basis.lossCents)
+        if p.val > basis.gainCents.val then
+          .determined ⟨Int.ofNat p.val - Int.ofNat basis.gainCents.val⟩
+        else if p.val < basis.lossCents.val then
+          .determined ⟨Int.ofNat p.val - Int.ofNat basis.lossCents.val⟩
         else .determined 0
 
 end CraneQ.US.IRC.PropertyBasis

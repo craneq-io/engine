@@ -30,6 +30,33 @@ structure RuleScope where
   supportingSources : List SourceRef := []
   deriving Repr, DecidableEq
 
+/-- A non-negative amount in USD cents. -/
+structure Cents where
+  val : Nat
+  deriving Repr, DecidableEq
+
+/-- A non-negative amount in whole USD dollars. -/
+structure Dollars where
+  val : Nat
+  deriving Repr, DecidableEq
+
+/-- A signed amount in USD cents. -/
+structure SignedCents where
+  val : Int
+  deriving Repr, DecidableEq
+
+/-- A signed amount in whole USD dollars. -/
+structure SignedDollars where
+  val : Int
+  deriving Repr, DecidableEq
+
+instance (n : Nat) : OfNat Cents n := ⟨⟨n⟩⟩
+instance (n : Nat) : OfNat Dollars n := ⟨⟨n⟩⟩
+instance (n : Nat) : OfNat SignedCents n := ⟨⟨Int.ofNat n⟩⟩
+instance (n : Nat) : OfNat SignedDollars n := ⟨⟨Int.ofNat n⟩⟩
+instance : Neg SignedCents := ⟨fun a => ⟨-a.val⟩⟩
+instance : Neg SignedDollars := ⟨fun a => ⟨-a.val⟩⟩
+
 inductive Outcome (α : Type) where
   | determined (value : α)
   | unresolved (missing : String)
