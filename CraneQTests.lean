@@ -64,6 +64,11 @@ example : Section63.basic2024 ⟨some (.other "US-CA"), none⟩ none none = .out
 example : Section63.basic2024 ⟨none, some (.calendarYear 2024)⟩ none none = .unresolved "jurisdiction" := rfl
 example : Section63.basic2024 ⟨some .usFederal, none⟩ none none = .unresolved "taxable period" := rfl
 
+-- Whole dollars elaborate; cents in the same call position must not type-check.
+example : Section63.standard2024 (federal 2024) (some .ordinary) (some .other) (some (5 : Dollars)) =
+    .determined 14605 := rfl
+#check_failure Section63.standard2024 (federal 2024) (some .ordinary) (some .other) (some (5 : Cents))
+
 end CraneQTests.Framework
 
 namespace CraneQTests.Disposition

@@ -21,38 +21,42 @@ The pilot handles a single spousal relationship. It assumes someone has already 
 - [Pinned source manifest](https://github.com/craneq-io/tax-sources/blob/02fea4bcd27455446b9c1be853d52e18ad8dd860/manifests/usc/26/7703/2024.json)
 - GPO granule `USCODE-2024-title26-subtitleF-chap79-sec7703`, HTML SHA-256 `e88d61d4c0c8709e650c77ae37a3a9b123b828a85d9407e0dbc58f31df811938`.
 
-The initial translation is a review candidate. Its status is recorded per entry point in the [coverage record](coverage/rules.json), which keeps the native check and the domain review separate.
+The initial translation is a review candidate. Its status is recorded per entry point in the [coverage record](coverage/rules.json), which keeps the build result and the domain review separate.
 
 ## Build and check
 
-Use the approved container build route with Lean and Lake built from the pinned Lean 4 source revision. The package has no external Lean dependencies. [Lean v4.35.0 source pin](https://github.com/leanprover/lean4/tree/eb6cafb7290e8bd5f2937522d8d804f58f02bafc)
+Use Lean 4.35.0 and its matching Lake on `PATH` (see [lean-toolchain](lean-toolchain)).
+The package has no external Lean dependencies. You also need a POSIX shell,
+Perl with its core modules, Git and HTTPS access to
+[tax-sources](https://github.com/craneq-io/tax-sources).
+
+From the engine root, run
 
 ```sh
-lake build
+sh check.sh
 ```
 
-The default targets cover both the library and its examples. Each example states an expected result as a Lean equality, so a change that breaks one fails the build. Passing the examples establishes behavior of the encoded rule; legal interpretation and effective-date coverage require domain review.
+The script stops at the first failure. It runs these steps in order.
 
-Maintainers can bootstrap the verifier and run the examples in one native Darwin
-arm64 queue job with `sh toolchain/native-check.sh`. The build needs the Apple
-compiler, SDK, make, Perl, Git, curl, tar and patch from the approved builder
-image. It downloads and verifies the five source archives in
-[`toolchain/sources.lock`](toolchain/sources.lock), then builds CMake, pkgconf,
-OpenSSL, libuv and Lean under a job-local temporary directory. An explicit patch
-disables the upstream optional CaDiCaL and leantar downloads. The examples use
-neither tool. The script runs the stage 1 Lake against a clean copy of the
-committed engine and prints the job ID and source revisions after success.
-Before the bootstrap, the script runs `perl toolchain/check-coverage.pl`, which
-fails unless every public entry point has exactly one record in the
-[coverage record](coverage/rules.json).
+1. `lake build` compiles the library and the examples. Each example states an
+   expected result as a Lean equality, so a wrong result fails the build.
+2. `perl toolchain/check-coverage.pl` checks that every public entry point has
+   exactly one [coverage record](coverage/rules.json) and rejects stale entries.
+3. `sh toolchain/check-source-refs.sh` fetches the pinned source revisions into
+   a temporary directory in the checkout. It checks that the emitted entry points
+   match coverage, each cited manifest names the artifact with a SHA-256 digest,
+   and the README links match the cited revisions. It also checks for repeatable
+   output and verifies that deliberately broken references fail.
 
-The first native check passed on engine revision
-`c696b7998ef5d53d42fcc35994a89848508fb2e6`. The queued job exited 0 and printed a
-receipt with Lean source commit `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`.
-Each public entry point's `nativeCheck` record in the coverage record names this
-engine revision. Build job identifiers are omitted from the public coverage record. Domain review is a separate record, and it stays `pending` for every
-entry point.
-The same job runs [`toolchain/check-source-refs.sh`](toolchain/check-source-refs.sh) after `lake build`. It resolves every `SourceRef` reachable from the public rule scopes against the pinned [tax-sources](https://github.com/craneq-io/tax-sources) revisions. It fails when a manifest is missing at its revision, when the manifest does not name the artifact with a SHA-256 digest, or when the README's tax-sources links disagree with the revisions the code cites. It prints the resolved list in stable order.
+For a source build of the [pinned Lean revision](https://github.com/leanprover/lean4/tree/eb6cafb7290e8bd5f2937522d8d804f58f02bafc),
+[toolchain/sources.lock](toolchain/sources.lock) lists the source archives and
+their SHA-256 digests. Applying [no-optional-tools.patch](toolchain/no-optional-tools.patch)
+to Lean lets you configure CMake with `-DBUILD_AUXILIARY_TOOLS=OFF` to skip
+CaDiCaL and leantar. The engine checks use the toolchain already on `PATH`.
+
+The first recorded build passed at engine revision `c696b7998ef5d53d42fcc35994a89848508fb2e6`.
+The coverage record tracks build results (`nativeCheck`) separately from legal
+interpretation and effective-date review (`domainReview`).
 
 ## Federal calendar-year 2024 exercises
 
@@ -79,7 +83,7 @@ only calendar 2024. Fiscal years beginning in 2024 also fall outside this pilot.
 The residual category covers otherwise eligible unmarried individuals and married
 individuals filing separately who fall outside the other named categories.
 A later period needs its own source selection. The tests
-are synthetic. Native check receipts and domain review status for each entry
+are synthetic. Build results and domain review status for each entry
 point are in the [coverage record](coverage/rules.json).
 [2024 Code and IRS adjustment evidence](https://github.com/craneq-io/tax-sources/blob/c37cc9270c935e05cbebc6d57b14600f770c652a/evidence/26-usc-63/sources.json)
 

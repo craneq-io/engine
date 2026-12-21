@@ -7,8 +7,8 @@
 # or when the README's tax-sources links disagree with the revisions the code cites.
 # `--self-test` instead checks that deliberately broken references are reported.
 #
-# Perl with core modules only: the native pod already runs Perl for toolchain/check-coverage.pl,
-# and /usr/bin/python3 is an Apple stub until Command Line Tools are installed.
+# Uses only core Perl modules. Run sh toolchain/check-source-refs.sh after lake build
+# to generate the rows, fetch the pinned revisions and run the self-tests.
 use strict;
 use warnings;
 use Getopt::Long;
