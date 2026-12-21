@@ -14,10 +14,11 @@ def scope2024 : RuleScope := {
 /-- One applicable row with established column amounts in a consistent whole-dollar
 reporting convention. Supply some 0 for a confirmed blank (g). Classification,
 rounding, adjustment codes and eligibility to omit the form are upstream decisions. -/
-def columnH2024 (ctx : Context) (proceeds basis : Option Nat) (adjustment : Option Int) : Outcome Int :=
+def columnH2024 (ctx : Context) (proceeds basis : Option Dollars) (adjustment : Option SignedDollars) :
+    Outcome SignedDollars :=
   scope2024.evaluate ctx fun _ =>
     match proceeds, basis, adjustment with
-    | some d, some e, some g => .determined (Int.ofNat d - Int.ofNat e + g)
+    | some d, some e, some g => .determined ⟨Int.ofNat d.val - Int.ofNat e.val + g.val⟩
     | none, _, _ => .unresolved "column (d)"
     | _, none, _ => .unresolved "column (e)"
     | _, _, none => .unresolved "column (g)"

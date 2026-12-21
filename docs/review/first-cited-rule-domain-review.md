@@ -5,9 +5,9 @@ The per-example verdicts this review owes (one for each section 8 example) are n
 Written 2026-12-02 by a quality reviewer who did not write the rule, the scope or the examples.
 This note covers legal scope only. It makes no compile claim.
 
-**Native compiler reproduction is not part of this review and is still open.** The reviewer did not run
-`toolchain/native-check.sh`, `lake` or `lean`. The `nativeCheck` record and this review stay separate, as section 7 of
-the scope requires.
+**Build reproduction remains open.** The reviewer did not run Lake or Lean. See
+[section 6 of the scope](../scope/first-cited-rule.md#6-reproducing-the-build-and-checking-sources)
+for reproduction instructions. Section 7 keeps the `nativeCheck` result separate from this review.
 
 ## 1. What was reviewed
 
@@ -21,14 +21,9 @@ the scope requires.
 
 **Section 8 has not landed. The review stops here for the section 8 examples.** On `main` at `2f72e6e`,
 section 8 is "Proposed engineering step" only. `CraneQTests.lean` on `main` holds `evaluate2024` examples for E4 and
-E8 only. The section 8 work is in two commits on an unmerged lane branch:
-
-- `85c9964` (test(7703): add evaluate2024 examples for every outcome), 63 lines in `CraneQTests.lean`;
-- `fcea541` (docs(7703): record native gate for the evaluate2024 examples), the branch head. It rewrites section 8 of
-  the scope doc and touches `coverage/rules.json`.
-
-That branch is not on the remote and has no pull request (checked 2026-12-02). Its name carries an internal id, so it
-is reported in the work tracker, not here. This review does not grade those examples as if they had landed.
+E8 only. As of 2026-12-02, two proposed commits were outside the reviewed revision.
+Commit `85c9964` added the section 8 examples to `CraneQTests.lean`, and `fcea541` recorded the
+build result in the scope document and `coverage/rules.json`. This review excludes those changes.
 
 The checks below cover only what is on `main`: the statute text, the scope doc and its section 5 table. They are
 preliminary notes for the section 8 review. They do not replace it.
@@ -37,7 +32,7 @@ preliminary notes for the section 8 review. They do not replace it.
 
 - The manifest at the pinned revision hashed to `ff7e0fd8…00f0`, which matches section 2.
 - It holds artifact `sha256` `e88d61d4…1938` and `statute_html_sha256` `f900e8c0…51abe`, also matching section 2.
-- Re-hashing the GovInfo page itself was **not done**. The reviewer's queued fetch failed and printed nothing.
+- Re-hashing the GovInfo page itself was **not done**. The download failed.
 - The statute text below was read from the live GovInfo page. It is not tied to the pinned digest yet. This is an
   open item (finding R6).
 
@@ -105,7 +100,7 @@ during the year.
 | R3 | note | `treatedAsUnmarried` covers both "not married" under (a)(1) and "not considered married" under (a)(2). The statute treats them alike for (a), so no outcome changes. | Keep. Revisit if a caller needs the route. |
 | R4 | open fact | Whether a non-final (interlocutory) decree counts under (a)(2). The pinned text does not say. It may sit in regulations, which are not pinned. | Add to the open questions; pin a regulation source if it is in scope. |
 | R5 | boundary | E6's result is correct for (a) alone. Under § 7703(b) the same person could be treated as not married. | Note in E6 that § 7703(b) is not applied. |
-| R6 | open | The reviewer did not re-hash the GovInfo page against `e88d61d4…1938`. The queued fetch failed. | Re-hash through the queue and record the match or mismatch. |
+| R6 | open | The reviewer did not re-hash the GovInfo page against `e88d61d4…1938`. The download failed. | Compute the SHA-256 of the downloaded page and record the match or mismatch. |
 | R7 | open fact | `effective_from` in the manifest is still null. | The source owner sets it after checking Pub. L. 99-514 § 1301 and the prior § 143(a). Do not edit the pin in this repo. |
 | R8 | gap | The section 4 unresolved table omits the "jurisdiction and taxable period" and "missing jurisdiction, wrong year" cases. | Add both rows. |
 
@@ -124,13 +119,13 @@ The section 8 examples still need this check once they land.
 - the section 8 examples land;
 - R6 (the re-hash of the GovInfo page) is closed.
 
-The native check remains a separate record and is not touched by this review.
+This review leaves the build record unchanged.
 
 ## 8. What is left
 
-1. The section 8 lane branch is pushed, reviewed and merged to `main`.
+1. The section 8 examples are reviewed and merged to `main`.
 2. A reviewer grades each section 8 example against § 7703(a), citing subsection and paragraph: agree, disagree or
    unclear. The same reviewer checks each one is fictional.
 3. R6 is closed.
 
-Until then this review stays on hold. Native compiler reproduction is still open and is not part of this review.
+Until then this review stays on hold. Build reproduction remains open.
