@@ -1,6 +1,6 @@
 #!/bin/sh
 # Resolve every SourceRef reachable from the public rule scopes against craneq-io/tax-sources
-# at its pinned revision. Run from a checkout in the native job; native-check.sh calls it after lake build.
+# at its pinned revision. Run after lake build, or use sh check.sh for all checks.
 set -eu
 engine=$(cd "$(dirname "$0")/.." && pwd -P)
 cd "$engine"

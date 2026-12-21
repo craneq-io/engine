@@ -1,7 +1,6 @@
 # First cited federal rule: 26 U.S.C. § 7703(a), 2024 edition
 
-Status: scope for review (theme `cited-rule`). Written 2026-12-01 by the product department; every pin was
-re-checked the same day.
+Scope for review. All pins were checked on 2026-12-01.
 This file changes no engine code. It fixes what a second reviewer reproduces and what stays out of scope.
 
 ## 1. Choice
@@ -48,20 +47,15 @@ manifest at that revision holds the digests above. Fiscal years, and any year ot
 | Pin | Value |
 | --- | --- |
 | Engine repository | `https://github.com/craneq-io/engine.git` |
-| Engine revision | `85c9964440a2f5ead17ef3eb76a2a6fbbb8c704e` (the § 7703(a) examples commit, native-gated). Rule code last changed at `05ce64b`. The merge commit of that PR replaces this pin in a follow-up change, because a PR cannot name its own merge commit. |
+| Engine revision | `85c9964440a2f5ead17ef3eb76a2a6fbbb8c704e` (§ 7703(a) examples). Rule code last changed at `05ce64b`. |
 | Lean toolchain | `leanprover/lean4:v4.35.0` (`lean-toolchain`), source commit `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` |
 | Lean source archive SHA-256 | `6747b099d03d3675f2716e7cf5924a16bfbf75822b13a3d36f51f933ffcc307b` (`toolchain/sources.lock`) |
-| Build dependencies | CMake 3.31.9, pkgconf 2.5.1, OpenSSL 3.5.5, libuv 1.52.1, each pinned by SHA-256 in `toolchain/sources.lock` |
+| Dependencies for building Lean from source | CMake 3.31.9, pkgconf 2.5.1, OpenSSL 3.5.5, libuv 1.52.1, each pinned by SHA-256 in `toolchain/sources.lock` |
 | External Lean packages | None (`lakefile.toml`) |
 
-The engineering step in section 8 pins the revision its native gate ran on. Its merge commit is written here in a
-follow-up change after landing, since the merge commit does not exist inside the PR. A reviewer always reproduces the
-revision written here, never a moving branch.
-
-**arm64 Darwin check.** Every dependency builds from pinned source with Apple clang in the native Darwin arm64 pod.
-OpenSSL is configured as `darwin64-arm64-cc`, and the script asserts `uname -sm` is `Darwin arm64`. No dependency
-lacks an arm64 Darwin build, so nothing is escalated. Branch `origin/fix/native-libuv-install-name` (`ce44574`) is
-not needed: `main` already carries its libuv install-name step, and that branch would drop the coverage check.
+Use the engine revision in the table to reproduce the examples. For a source build of Lean,
+verify each archive against `toolchain/sources.lock`. Applying `toolchain/no-optional-tools.patch`
+to Lean enables the CMake option `-DBUILD_AUXILIARY_TOOLS=OFF` to skip CaDiCaL and leantar.
 
 ## 4. Callers, exclusions and unresolved facts
 
@@ -124,27 +118,24 @@ The "Today" column shows where each example lives at engine `85c9964`. Rows mark
 
 Each example is a Lean `example ... := rfl` in `CraneQTests.lean`, so a wrong result fails the build.
 
-## 6. The native check a reviewer runs
+## 6. Reproducing the build and checking sources
 
-The reviewer runs the same check the engine author ran, at the pins above, through the build queue only.
-Nothing is installed on the host, and no hosted CI is used.
+To reproduce the examples at the historical revision in section 3, start with a clean checkout
+of that revision and put Lean 4.35.0 and its matching Lake on `PATH`. From the engine root, run
 
 ```sh
-git clone https://github.com/craneq-io/engine.git && cd engine
-git checkout --detach c696b7998ef5d53d42fcc35994a89848508fb2e6
-git status --porcelain            # must print nothing
-sh toolchain/native-check.sh
+lake build
+perl toolchain/check-coverage.pl
 ```
 
-The script refuses a dirty checkout, runs `perl toolchain/check-coverage.pl`, verifies the five source archives by
-SHA-256, builds Lean v4.35.0 stage 1, and runs `lake build` on a clean `git archive` of the revision. A pass ends with:
+For the full checks on a revision that includes [check.sh](../../check.sh), run `sh check.sh`
+from the engine root. It runs both commands above and then `sh toolchain/check-source-refs.sh`.
+The last step uses Git to fetch the pinned tax-sources revisions and checks the manifest references
+and README links. See the [build prerequisites](../../README.md#build-and-check).
+Record the exact engine revision, toolchain version and result for each reproduction.
 
-```
-job=<queue job id> engine=c696b7998ef5d53d42fcc35994a89848508fb2e6 lean_source=eb6cafb7290e8bd5f2937522d8d804f58f02bafc
-```
-
-The reviewer also confirms the source pin without trusting this file. The manifest file has its own digest. The
-artifact digest is a field inside it, so the two hashes differ:
+For an independent check of the source pin, use the GitHub CLI to read the manifest at its
+pinned revision. Compare the manifest file's digest and the two fields below with section 2.
 
 ```sh
 M='repos/craneq-io/tax-sources/contents/manifests/usc/26/7703/2024.json?ref=02fea4bcd27455446b9c1be853d52e18ad8dd860'
@@ -153,22 +144,21 @@ gh api "$M" --jq .content | base64 -d | grep '"sha256"'        # must show e88d6
 gh api "$M" --jq .content | base64 -d | grep statute_html      # must show f900e8c0…51abe
 ```
 
-Re-hashing the GovInfo page itself, if wanted, runs as a queue job, never on the host. GovInfo may republish the page;
-a mismatch is recorded as a finding and never "fixed" by editing the pin.
+To verify the artifact itself, compare the SHA-256 of the downloaded GovInfo page with the artifact
+digest in section 2. GovInfo may republish the page. Record any mismatch and retain the original pin.
 
-A queue job ran this native check on `c696b799` and printed "Build completed successfully (11 jobs)" and the
-receipt line above, exit 0. `coverage/rules.json` on `main` records that result as `nativeCheck: passed` for this
-revision. A planned citation check adds a SourceRef-to-manifest step to this script; it is not on `main` yet.
+The earlier build at `c696b7998ef5d53d42fcc35994a89848508fb2e6` passed with the Lean source
+revision in section 3. That result applies only to that earlier engine revision.
 
 ## 7. Two separate records
 
 | Record | Who writes it | Where | What it may claim |
 | --- | --- | --- | --- |
-| Native check | Engineering or release, from the queue receipt | `coverage/rules.json`, entry `Section7703.evaluate2024`, field `nativeCheck` (`status`, `engineRevision`) | The pinned revision compiled and every example holds. Nothing about legal correctness. |
-| Domain review | Quality, a reviewer who did not write the rule | Same entry, field `domainReview` (`status`, `reviewer`, `date`), plus a committed review note | Legal scope, branch-by-branch match to the cited text, effective period. No compile result. |
+| Build result | Maintainer who verified the build | `coverage/rules.json`, entry `Section7703.evaluate2024`, field `nativeCheck` (`status`, `engineRevision`) | The pinned revision compiled and every example holds. Nothing about legal correctness. |
+| Domain review | A reviewer who did not write the rule | Same entry, field `domainReview` (`status`, `reviewer`, `date`), plus a committed review note | Legal scope, branch-by-branch match to the cited text, effective period. No compile result. |
 
-A pass in one record never sets or implies the other. A reviewer who reruns the native check writes a second receipt;
-that is still a native result. The theme counts the rule as done only when both records hold for the same engine revision.
+A passing build leaves the domain review unchanged. Both records must cover the same engine
+revision before the review is complete.
 
 ## 8. Proposed engineering step
 
@@ -177,7 +167,7 @@ Title: **§ 7703(a) 2024: entry-point examples for every outcome, pinned in the 
 - Add E1 to E3, E5, E6, E7 and E9 to E12 from section 5 as `evaluate2024` examples in `CraneQTests.lean`. Keep the
   existing `assess` examples.
 - Change no rule code. If a new example fails, stop and file the finding; do not change the rule to fit.
-- Update section 3 of this file with the merge commit, in the same PR.
-- Gate through the build queue (`sh toolchain/native-check.sh`). Record the receipt only in
-  the coverage record; leave `domainReview` untouched.
+- After merge, update section 3 with the merge commit.
+- Run `sh check.sh` on the revision under review. Record the build result in `nativeCheck`
+  and leave `domainReview` untouched.
 - Out of scope: § 7703(b), other entry points, and any domain judgment.

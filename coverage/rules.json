@@ -1,6 +1,6 @@
 {
   "schema": "craneq.coverage/v1",
-  "note": "One entry per public entry point (a top-level def taking (ctx : Context)). nativeCheck records the compiler result and the engine revision it ran on; public records omit job IDs. domainReview records the independent tax-domain review. Keep the two separate. A status of pending records that no result exists yet.",
+  "note": "One entry per public entry point (a top-level def taking (ctx : Context)). nativeCheck records the compiler result and the engine revision it ran on; build job identifiers are omitted. domainReview records the independent tax-domain review. Keep the two separate. A status of pending records that no result exists yet.",
   "leanToolchain": {
     "pin": "leanprover/lean4:v4.35.0",
     "sourceCommit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
@@ -8,6 +8,7 @@
   "entries": [
     {
       "entryPoint": "CraneQ.US.IRC.Section7703.evaluate2024",
+      "reproduction": { "status": "pending", "engineRevision": null, "role": null, "date": null },
       "period": { "calendarYear": 2024 },
       "sources": {
         "primary": {
@@ -23,6 +24,7 @@
     },
     {
       "entryPoint": "CraneQ.US.IRC.Section63.basic2024",
+      "reproduction": { "status": "pending", "engineRevision": null, "role": null, "date": null },
       "period": { "calendarYear": 2024 },
       "sources": {
         "primary": {
@@ -45,6 +47,7 @@
     },
     {
       "entryPoint": "CraneQ.US.IRC.Section63.standard2024",
+      "reproduction": { "status": "pending", "engineRevision": null, "role": null, "date": null },
       "period": { "calendarYear": 2024 },
       "sources": {
         "primary": {
@@ -67,6 +70,7 @@
     },
     {
       "entryPoint": "CraneQ.US.IRC.Section1001.realized2024",
+      "reproduction": { "status": "pending", "engineRevision": null, "role": null, "date": null },
       "period": { "calendarYear": 2024 },
       "sources": {
         "primary": {
@@ -82,6 +86,7 @@
     },
     {
       "entryPoint": "CraneQ.US.IRC.PropertyBasis.adjusted2024",
+      "reproduction": { "status": "pending", "engineRevision": null, "role": null, "date": null },
       "period": { "calendarYear": 2024 },
       "sources": {
         "primary": {
@@ -128,6 +133,7 @@
     },
     {
       "entryPoint": "CraneQ.US.IRC.PropertyBasis.realized2024",
+      "reproduction": { "status": "pending", "engineRevision": null, "role": null, "date": null },
       "period": { "calendarYear": 2024 },
       "sources": {
         "primary": {
@@ -174,6 +180,7 @@
     },
     {
       "entryPoint": "CraneQ.US.Forms.Form8949.columnH2024",
+      "reproduction": { "status": "pending", "engineRevision": null, "role": null, "date": null },
       "period": { "calendarYear": 2024 },
       "sources": {
         "primary": {

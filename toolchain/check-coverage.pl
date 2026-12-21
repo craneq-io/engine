@@ -68,7 +68,7 @@ for my $entry (@{ $doc->{entries} || [] }) {
             && $period->{calendarYear} =~ /\A\d{4}\z/;
 
     # Native compiler result: pending, or a passed receipt naming its engine revision.
-    # Public coverage records omit build job IDs.
+    # Public coverage records must omit build job identifiers.
     my $native = $entry->{nativeCheck} || {};
     my $nstatus = $native->{status} // '';
     fail("$name: nativeCheck must not carry a jobId")
@@ -82,6 +82,36 @@ for my $entry (@{ $doc->{entries} || [] }) {
             unless defined $native->{engineRevision} && $native->{engineRevision} =~ $hex40;
     } else {
         fail("$name: nativeCheck.status must be pending or passed");
+    }
+
+    # Reproduction record: pending, or passed with the same revision as nativeCheck.
+    # It carries no names; role is a role label only.
+    my $repro = $entry->{reproduction};
+    if (ref $repro ne 'HASH') {
+        fail("$name: reproduction record is missing");
+    } else {
+        for my $k (sort keys %$repro) {
+            fail("$name: reproduction has unexpected field $k")
+                unless grep { $_ eq $k } qw(status engineRevision role date);
+        }
+        my $pstatus = $repro->{status} // '';
+        if ($pstatus eq 'pending') {
+            fail("$name: reproduction is pending but names a revision, role or date")
+                if defined $repro->{engineRevision} || defined $repro->{role} || defined $repro->{date};
+        } elsif ($pstatus eq 'passed') {
+            if (!defined $repro->{engineRevision} || $repro->{engineRevision} !~ $hex40) {
+                fail("$name: reproduction passed without a 40-hex engineRevision");
+            } elsif (!defined $native->{engineRevision}
+                     || $repro->{engineRevision} ne $native->{engineRevision}) {
+                fail("$name: reproduction engineRevision differs from nativeCheck");
+            }
+            fail("$name: reproduction passed without a role")
+                unless defined $repro->{role} && $repro->{role} =~ $nonEmpty;
+            fail("$name: reproduction passed without a YYYY-MM-DD date")
+                unless defined $repro->{date} && $repro->{date} =~ /\A\d{4}-\d{2}-\d{2}\z/;
+        } else {
+            fail("$name: reproduction.status must be pending or passed");
+        }
     }
 
     # Domain review: separate from the native result.
