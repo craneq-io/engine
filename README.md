@@ -23,6 +23,28 @@ The pilot handles a single spousal relationship. It assumes someone has already 
 
 The initial translation is a review candidate. Its status is recorded per entry point in the [coverage record](coverage/rules.json), which keeps the build result and the domain review separate. The reproduction record is an independent reviewer's rerun at the entry's `nativeCheck` revision; it starts pending and only that reviewer fills it.
 
+## What the engine covers today
+
+All seven public entry points in `coverage/rules.json` cover US federal calendar year 2024 only. For each, `domainReview` is pending. No tax-law review has been done. The engine is not tax advice.
+
+The theorems in `CraneQ/Properties.lean` prove that every determined result requires a matching jurisdiction and period. The proof column gives further claims for every input meeting the stated conditions. The last column gives examples from `CraneQTests.lean` without a corresponding general theorem in `CraneQ/Properties.lean`.
+
+| Public entry point | Computation | Proved for every applicable input | Examples only |
+| --- | --- | --- | --- |
+| `CraneQ.US.IRC.Section7703.evaluate2024` | Assessment time and marital finding | A determination requires a selected time and resolved relationship evidence at that time. | A qualifying decree at year close yields an unmarried finding. |
+| `CraneQ.US.IRC.Section63.basic2024` | Basic standard deduction in dollars | A determination requires ordinary eligibility and a known category. | A joint return yields $29,200 and a head of household yields $21,900. |
+| `CraneQ.US.IRC.Section63.standard2024` | Standard deduction in dollars | A determination also requires a known additional amount. Given a determined basic amount and an additional amount, the result is their sum. | A joint return with an additional $1,550 yields $30,750. |
+| `CraneQ.US.IRC.Section1001.realized2024` | Realized gain or loss in signed cents | Proceeds and a common adjusted basis are required. In scope, the result is proceeds minus that basis. | Different gain and loss bases yield an outside-scope result. |
+| `CraneQ.US.IRC.PropertyBasis.adjusted2024` | Gain and loss bases in cents | A determination requires cost and capital additions for a purchase or carryover basis and gift-date fair market value for a gift. Gift loss basis is the lesser of those gift amounts. | Missing capital additions yield an unresolved result. |
+| `CraneQ.US.IRC.PropertyBasis.realized2024` | Realized gain or loss on a purchase or gift in signed cents | Proceeds and complete basis facts are required. Purchases subtract cost plus additions from proceeds. Gifts yield zero between the bases inclusive, proceeds minus carryover basis above, and proceeds minus loss basis below. | Missing proceeds for a gift yield an unresolved result. |
+| `CraneQ.US.Forms.Form8949.columnH2024` | Form 8949 column (h) in signed whole dollars | Columns (d), (e) and (g) are required. In scope, (h) equals (d) − (e) + (g). | Missing (g) yields an unresolved result naming column (g). |
+
+`toolchain/source-impact.pl` looks up each cited manifest and artifact at two revisions in a local `tax-sources` repository. It lists each citing entry point whose manifest SHA-256 or recorded artifact SHA-256 differs between revisions. A changed source does not establish that the law changed.
+
+```sh
+perl toolchain/source-impact.pl --git-dir DIR --old REV --new REV --source-refs toolchain/SourceRefs.lean
+```
+
 ## Build and check
 
 Use Lean 4.35.0 and its matching Lake on `PATH` (see [lean-toolchain](lean-toolchain)).
