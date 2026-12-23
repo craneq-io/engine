@@ -32,6 +32,7 @@ perl toolchain/check-source-refs.pl --git-dir "$work/tax-sources.git" --readme R
     "$work/refs.tsv" > "$work/resolved-2.tsv"
 cmp "$work/resolved-1.tsv" "$work/resolved-2.tsv"
 perl toolchain/check-source-refs.pl --git-dir "$work/tax-sources.git" --self-test "$work/refs.tsv"
+perl toolchain/source-impact.pl --self-test
 
 # End to end: corrupt the first real row's manifest path. The checker must fail and name the entry and path.
 awk -F'\t' 'BEGIN { OFS = "\t" } NR == 1 { $5 = "manifests/usc/26/7703/2099.json" } { print }' "$work/refs.tsv" > "$work/broken.tsv"
