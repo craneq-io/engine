@@ -1,6 +1,9 @@
 import CraneQ.Framework
 import CraneQ.US.IRC.Section1001
 import CraneQ.US.Forms.Form8949
+import CraneQ.US.IRC.Section7703
+import CraneQ.US.IRC.Section63
+import CraneQ.US.IRC.PropertyBasis
 
 namespace CraneQ.Properties
 open CraneQ
@@ -62,5 +65,151 @@ theorem columnH_in_scope (ctx : Context) (d e : Dollars) (g : SignedDollars)
     | rfl
     | simp [CraneQ.US.Forms.Form8949.columnH2024,
         CraneQ.US.Forms.Form8949.scope2024, RuleScope.evaluate]
+
+open CraneQ.US.IRC
+open CraneQ.US.Forms
+
+/-- A determination requires both scope fields to match and the rule to determine. -/
+private theorem determined_scope {scope : RuleScope} {ctx : Context}
+    {run : Unit → Outcome α} {v : α}
+    (h : scope.evaluate ctx run = .determined v) :
+    ctx.jurisdiction = some scope.jurisdiction ∧ ctx.period = some scope.period ∧
+      run () = .determined v := by
+  obtain ⟨jo, po⟩ := ctx
+  cases jo with
+  | none =>
+    cases po with
+    | none => simp [RuleScope.evaluate] at h
+    | some t =>
+      by_cases ht : t = scope.period <;> simp [RuleScope.evaluate, ht] at h
+  | some j =>
+    by_cases hj : j = scope.jurisdiction
+    · subst j
+      cases po with
+      | none => simp [RuleScope.evaluate] at h
+      | some t =>
+        by_cases ht : t = scope.period
+        · subst t
+          exact ⟨rfl, rfl, by simpa only [matching_runs] using h⟩
+        · simp [RuleScope.evaluate, ht] at h
+    · simp [RuleScope.evaluate, hj] at h
+
+-- Counterexample to requiring both snapshots: with no death during the year,
+-- unmarried at year close and unresolved at death still determines treatedAsUnmarried.
+/-- Section 7703 requires a selected time and relationship evidence at that time. -/
+theorem section7703_determined (ctx : Context) (death : Section7703.DeathEvidence)
+    (factsAt : Section7703.AssessmentTime → Section7703.Relationship)
+    (v : Section7703.Assessment)
+    (h : Section7703.evaluate2024 ctx death factsAt = .determined v) :
+    ctx.jurisdiction = some .usFederal ∧ ctx.period = some (.calendarYear 2024) ∧
+      ∃ t, Section7703.assessmentTime death = some t ∧ factsAt t ≠ .unresolved := by
+  unfold Section7703.evaluate2024 at h
+  obtain ⟨hj, hp, hr⟩ := determined_scope h
+  refine ⟨hj, hp, ?_⟩
+  cases death with
+  | unresolved => simp [Section7703.assess, Section7703.assessmentTime] at hr
+  | noSpouseDeathDuringYear =>
+    refine ⟨.yearClose, rfl, ?_⟩
+    intro hu
+    simp [Section7703.assess, Section7703.assessmentTime, hu] at hr
+  | spouseDiedDuringYear =>
+    refine ⟨.timeOfSpouseDeath, rfl, ?_⟩
+    intro hu
+    simp [Section7703.assess, Section7703.assessmentTime, hu] at hr
+
+/-- The basic deduction requires ordinary eligibility and a category. -/
+theorem section63_basic_determined (ctx : Context)
+    (eligibility : Option Section63.DeductionCase)
+    (category : Option Section63.BasicCategory) (v : Dollars)
+    (h : Section63.basic2024 ctx eligibility category = .determined v) :
+    ctx.jurisdiction = some .usFederal ∧ ctx.period = some (.calendarYear 2024) ∧
+      eligibility = some .ordinary ∧ ∃ k, category = some k := by
+  unfold Section63.basic2024 at h
+  obtain ⟨hj, hp, hr⟩ := determined_scope h
+  refine ⟨hj, hp, ?_⟩
+  cases eligibility with
+  | none => simp at hr
+  | some d => cases d <;> cases category <;> simp_all
+
+/-- The standard deduction also requires an established additional amount. -/
+theorem section63_standard_determined (ctx : Context)
+    (eligibility : Option Section63.DeductionCase)
+    (category : Option Section63.BasicCategory) (additional : Option Dollars) (v : Dollars)
+    (h : Section63.standard2024 ctx eligibility category additional = .determined v) :
+    ctx.jurisdiction = some .usFederal ∧ ctx.period = some (.calendarYear 2024) ∧
+      eligibility = some .ordinary ∧ (∃ k, category = some k) ∧ ∃ a, additional = some a := by
+  unfold Section63.standard2024 at h
+  cases hb : Section63.basic2024 ctx eligibility category with
+  | determined basic =>
+    obtain ⟨hj, hp, he, hc⟩ := section63_basic_determined ctx eligibility category basic hb
+    refine ⟨hj, hp, he, hc, ?_⟩
+    cases additional with
+    | none => simp [hb] at h
+    | some a => exact ⟨a, rfl⟩
+  | unresolved _ => simp [hb] at h
+  | outsideScope _ => simp [hb] at h
+
+/-- Section 1001 requires proceeds and a common adjusted basis. -/
+theorem section1001_determined (ctx : Context) (amount : Option Cents)
+    (basis : Section1001.BasisEvidence) (v : SignedCents)
+    (h : Section1001.realized2024 ctx amount basis = .determined v) :
+    ctx.jurisdiction = some .usFederal ∧ ctx.period = some (.calendarYear 2024) ∧
+      (∃ p, amount = some p) ∧ ∃ c, basis = .common c := by
+  unfold Section1001.realized2024 at h
+  obtain ⟨hj, hp, hr⟩ := determined_scope h
+  refine ⟨hj, hp, ?_⟩
+  cases basis <;> cases amount <;> simp_all
+
+/-- Adjusted basis requires complete purchase or outright gift evidence. -/
+theorem propertyBasis_adjusted_determined (ctx : Context) (facts : PropertyBasis.BasisFacts)
+    (v : PropertyBasis.AdjustedBasis)
+    (h : PropertyBasis.adjusted2024 ctx facts = .determined v) :
+    ctx.jurisdiction = some .usFederal ∧ ctx.period = some (.calendarYear 2024) ∧
+      ((∃ c a, facts = .ordinaryPurchase (some c) (some a)) ∨
+        ∃ b f, facts = .outrightGift (some b) (some f)) := by
+  unfold PropertyBasis.adjusted2024 at h
+  obtain ⟨hj, hp, hr⟩ := determined_scope h
+  refine ⟨hj, hp, ?_⟩
+  cases facts with
+  | ordinaryPurchase cost additions => cases cost <;> cases additions <;> simp_all
+  | outrightGift b f => cases b <;> cases f <;> simp_all
+  | unclassified => simp at hr
+  | specialTreatment => simp at hr
+
+/-- Both the common and dual basis branches require proceeds and complete basis facts. -/
+theorem propertyBasis_realized_determined (ctx : Context) (proceeds : Option Cents)
+    (facts : PropertyBasis.BasisFacts) (v : SignedCents)
+    (h : PropertyBasis.realized2024 ctx proceeds facts = .determined v) :
+    ctx.jurisdiction = some .usFederal ∧ ctx.period = some (.calendarYear 2024) ∧
+      (∃ p, proceeds = some p) ∧
+      ((∃ c a, facts = .ordinaryPurchase (some c) (some a)) ∨
+        ∃ b f, facts = .outrightGift (some b) (some f)) := by
+  unfold PropertyBasis.realized2024 at h
+  cases hb : PropertyBasis.adjusted2024 ctx facts with
+  | determined basis =>
+    obtain ⟨hj, hp, hf⟩ := propertyBasis_adjusted_determined ctx facts basis hb
+    refine ⟨hj, hp, ?_, hf⟩
+    rw [hb] at h
+    dsimp only at h
+    by_cases heq : (basis.gainCents == basis.lossCents) = true
+    · rw [if_pos heq] at h
+      exact (section1001_determined ctx proceeds (.common basis.gainCents) v h).2.2.1
+    · rw [if_neg heq] at h
+      cases proceeds with
+      | none => simp at h
+      | some p => exact ⟨p, rfl⟩
+  | unresolved _ => simp [hb] at h
+  | outsideScope _ => simp [hb] at h
+
+/-- Form 8949 column (h) requires established amounts in columns (d), (e) and (g). -/
+theorem form8949_columnH_determined (ctx : Context) (proceeds basis : Option Dollars)
+    (adjustment : Option SignedDollars) (v : SignedDollars)
+    (h : Form8949.columnH2024 ctx proceeds basis adjustment = .determined v) :
+    ctx.jurisdiction = some .usFederal ∧ ctx.period = some (.calendarYear 2024) ∧
+      (∃ d, proceeds = some d) ∧ (∃ e, basis = some e) ∧ ∃ g, adjustment = some g := by
+  unfold Form8949.columnH2024 at h
+  obtain ⟨hj, hp, hr⟩ := determined_scope h
+  refine ⟨hj, hp, ?_⟩
+  cases proceeds <;> cases basis <;> cases adjustment <;> simp_all
 
 end CraneQ.Properties
