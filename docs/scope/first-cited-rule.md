@@ -133,6 +133,7 @@ from the engine root. It runs both commands above and then `sh toolchain/check-s
 The last step uses Git to fetch the pinned tax-sources revisions and checks the manifest references
 and README links. See the [build prerequisites](../../README.md#build-and-check).
 Record the exact engine revision, toolchain version and result for each reproduction.
+An independent rerun is recorded in `coverage/rules.json`, entry `Section7703.evaluate2024`, field `reproduction`.
 
 For an independent check of the source pin, use the GitHub CLI to read the manifest at its
 pinned revision. Compare the manifest file's digest and the two fields below with section 2.
@@ -150,14 +151,16 @@ digest in section 2. GovInfo may republish the page. Record any mismatch and ret
 The earlier build at `c696b7998ef5d53d42fcc35994a89848508fb2e6` passed with the Lean source
 revision in section 3. That result applies only to that earlier engine revision.
 
-## 7. Two separate records
+## 7. Three separate records
 
 | Record | Who writes it | Where | What it may claim |
 | --- | --- | --- | --- |
 | Build result | Maintainer who verified the build | `coverage/rules.json`, entry `Section7703.evaluate2024`, field `nativeCheck` (`status`, `engineRevision`) | The pinned revision compiled and every example holds. Nothing about legal correctness. |
 | Domain review | A reviewer who did not write the rule | Same entry, field `domainReview` (`status`, `reviewer`, `date`), plus a committed review note | Legal scope, branch-by-branch match to the cited text, effective period. No compile result. |
+| Reproduction | Maintainer who reruns the build independently | Same entry, field `reproduction` (`status`, `engineRevision`, `role`, `date`) | Pending until an independent rerun is recorded. Afterwards, the same engine revision compiled again. Nothing about legal correctness. |
 
-A passing build leaves the domain review unchanged. Both records must cover the same engine
+A passing build leaves the domain review unchanged. An independent rerun is recorded in the
+`reproduction` field of the same entry. All three records must cover the same engine
 revision before the review is complete.
 
 ## 8. Proposed engineering step
