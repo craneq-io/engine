@@ -149,6 +149,15 @@ theorem section63_standard_determined (ctx : Context)
   | unresolved _ => simp [hb] at h
   | outsideScope _ => simp [hb] at h
 
+/-- A determined basic deduction plus any established additional amount gives the standard deduction. -/
+theorem section63_standard_sum (ctx : Context)
+    (eligibility : Option Section63.DeductionCase)
+    (category : Option Section63.BasicCategory) (b a : Dollars)
+    (h : Section63.basic2024 ctx eligibility category = .determined b) :
+    Section63.standard2024 ctx eligibility category (some a) =
+      .determined ⟨b.val + a.val⟩ := by
+  simp only [Section63.standard2024, h]
+
 /-- Section 1001 requires proceeds and a common adjusted basis. -/
 theorem section1001_determined (ctx : Context) (amount : Option Cents)
     (basis : Section1001.BasisEvidence) (v : SignedCents)
@@ -200,6 +209,18 @@ theorem propertyBasis_realized_determined (ctx : Context) (proceeds : Option Cen
       | some p => exact ⟨p, rfl⟩
   | unresolved _ => simp [hb] at h
   | outsideScope _ => simp [hb] at h
+
+/-- In federal calendar 2024, an ordinary purchase realizes proceeds minus the sum of
+cost and capital additions in signed cents, including losses. -/
+theorem purchase_realized (p c d : Cents) :
+    PropertyBasis.realized2024 ⟨some .usFederal, some (.calendarYear 2024)⟩
+      (some p) (.ordinaryPurchase (some c) (some d)) =
+      .determined ⟨Int.ofNat p.val - Int.ofNat (c.val + d.val)⟩ := by
+  have hadj : PropertyBasis.adjusted2024 ⟨some .usFederal, some (.calendarYear 2024)⟩
+      (.ordinaryPurchase (some c) (some d)) =
+      .determined ⟨⟨c.val + d.val⟩, ⟨c.val + d.val⟩⟩ := rfl
+  simp only [PropertyBasis.realized2024, hadj, beq_self_eq_true, if_true]
+  exact realized_in_scope _ p ⟨c.val + d.val⟩ rfl
 
 /-- An outright gift's loss basis never exceeds its carryover basis. -/
 theorem gift_loss_basis_le (b f : Cents) : min b.val f.val ≤ b.val :=
