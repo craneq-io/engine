@@ -201,6 +201,51 @@ theorem propertyBasis_realized_determined (ctx : Context) (proceeds : Option Cen
   | unresolved _ => simp [hb] at h
   | outsideScope _ => simp [hb] at h
 
+/-- An outright gift's loss basis never exceeds its carryover basis. -/
+theorem gift_loss_basis_le (b f : Cents) : min b.val f.val ≤ b.val :=
+  Nat.min_le_left _ _
+
+private theorem gift_adjusted (b f : Cents) :
+    PropertyBasis.adjusted2024 ⟨some .usFederal, some (.calendarYear 2024)⟩
+      (.outrightGift (some b) (some f)) =
+      .determined ⟨b, ⟨min b.val f.val⟩⟩ := rfl
+
+/-- An outright gift realizes zero from the loss basis through the carryover basis inclusive. -/
+theorem gift_realized_zero (b f p : Cents)
+    (hlo : min b.val f.val ≤ p.val) (hhi : p.val ≤ b.val) :
+    PropertyBasis.realized2024 ⟨some .usFederal, some (.calendarYear 2024)⟩
+      (some p) (.outrightGift (some b) (some f)) = .determined 0 := by
+  simp only [PropertyBasis.realized2024, gift_adjusted]
+  split
+  · next heq =>
+      have hb : b.val = min b.val f.val := congrArg Cents.val (eq_of_beq heq)
+      have hp : p.val = b.val := Nat.le_antisymm hhi (hb ▸ hlo : b.val ≤ p.val)
+      rw [realized_in_scope _ p b rfl, hp, Int.sub_self]
+  · rw [if_neg (Nat.not_lt_of_ge hhi), if_neg (Nat.not_lt_of_ge hlo)]
+
+/-- Above the carryover basis, an outright gift realizes proceeds minus that basis. -/
+theorem gift_realized_gain (b f p : Cents) (h : b.val < p.val) :
+    PropertyBasis.realized2024 ⟨some .usFederal, some (.calendarYear 2024)⟩
+      (some p) (.outrightGift (some b) (some f)) =
+      .determined ⟨Int.ofNat p.val - Int.ofNat b.val⟩ := by
+  simp only [PropertyBasis.realized2024, gift_adjusted]
+  split
+  · exact realized_in_scope _ p b rfl
+  · rw [if_pos h]
+
+/-- Below the loss basis, an outright gift realizes proceeds minus the loss basis. -/
+theorem gift_realized_loss (b f p : Cents) (h : p.val < min b.val f.val) :
+    PropertyBasis.realized2024 ⟨some .usFederal, some (.calendarYear 2024)⟩
+      (some p) (.outrightGift (some b) (some f)) =
+      .determined ⟨Int.ofNat p.val - Int.ofNat (min b.val f.val)⟩ := by
+  simp only [PropertyBasis.realized2024, gift_adjusted]
+  split
+  · next heq =>
+      have hb : b.val = min b.val f.val := congrArg Cents.val (eq_of_beq heq)
+      rw [realized_in_scope _ p b rfl, hb]
+  · have hp := Nat.le_trans (Nat.le_of_lt h) (gift_loss_basis_le b f)
+    rw [if_neg (Nat.not_lt_of_ge hp), if_pos h]
+
 /-- Form 8949 column (h) requires established amounts in columns (d), (e) and (g). -/
 theorem form8949_columnH_determined (ctx : Context) (proceeds basis : Option Dollars)
     (adjustment : Option SignedDollars) (v : SignedDollars)
