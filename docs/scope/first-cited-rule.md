@@ -133,6 +133,9 @@ from the engine root. It runs both commands above and then `sh toolchain/check-s
 The last step uses Git to fetch the pinned tax-sources revisions and checks the manifest references
 and README links. See the [build prerequisites](../../README.md#build-and-check).
 Record the exact engine revision, toolchain version and result for each reproduction.
+For `CraneQ.US.IRC.Section7703.evaluate2024`, a rerun must use engine revision
+`85c9964440a2f5ead17ef3eb76a2a6fbbb8c704e`, the revision `nativeCheck` records for it.
+A reproduction counts only at that revision.
 An independent rerun is recorded in `coverage/rules.json`, entry `Section7703.evaluate2024`, field `reproduction`.
 
 For an independent check of the source pin, use the GitHub CLI to read the manifest at its
