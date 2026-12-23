@@ -58,7 +58,7 @@ The first recorded build passed at engine revision `c696b7998ef5d53d42fcc35994a8
 The coverage record tracks build results (`nativeCheck`) separately from legal
 interpretation and effective-date review (`domainReview`).
 
-The theorems in `CraneQ/Properties.lean` prove that the model does what its own documentation states, for every input. They are no legal review and do not show that the model matches the law; `domainReview` in the coverage record is the record for legal review.
+The theorems in `CraneQ/Properties.lean` prove only the claims stated there for every input those claims cover, and other documented behaviour is shown by tests only. They are no legal review and do not show that the model matches the law; `domainReview` in the coverage record is the record for legal review.
 
 ## Federal calendar-year 2024 exercises
 
