@@ -21,7 +21,7 @@ The pilot handles a single spousal relationship. It assumes someone has already 
 - [Pinned source manifest](https://github.com/craneq-io/tax-sources/blob/02fea4bcd27455446b9c1be853d52e18ad8dd860/manifests/usc/26/7703/2024.json)
 - GPO granule `USCODE-2024-title26-subtitleF-chap79-sec7703`, HTML SHA-256 `e88d61d4c0c8709e650c77ae37a3a9b123b828a85d9407e0dbc58f31df811938`.
 
-The initial translation is a review candidate. Its status is recorded per entry point in the [coverage record](coverage/rules.json), which keeps the build result and the domain review separate.
+The initial translation is a review candidate. Its status is recorded per entry point in the [coverage record](coverage/rules.json), which keeps the build result and the domain review separate. The reproduction record is an independent reviewer's rerun at the entry's `nativeCheck` revision; it starts pending and only that reviewer fills it.
 
 ## Build and check
 
