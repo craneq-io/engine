@@ -1,6 +1,6 @@
 # First historical replay: 26 U.S.C. § 63(c), calendar 2024 and 2025
 
-Status: scope for review ([charter](../../CHARTER.md) theme `historical-replay`). Written 2026-12-03. Pins and links
+Status: scope for review (theme `historical-replay`). Written 2026-12-03. Pins and links
 were checked again on 2026-12-23 against `dev` at `0f87b94`. This file changes no engine code and makes no build claim.
 The first cited rule, § 7703(a) in [first-cited-rule.md](first-cited-rule.md), is already on `dev`, so the engineering
 step in section 8 can start. The source check of the first draft is in
