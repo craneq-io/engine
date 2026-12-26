@@ -15,15 +15,17 @@ my @failures;
 sub fail { push @failures, $_[0] }
 
 my @lines;
+my $readable = 0;
 if (open my $fh, '<', $file) {
     @lines = <$fh>;
     close $fh;
     chomp @lines;
+    $readable = 1;
 } else {
     fail("CHANGELOG.md cannot be read: $!");
 }
 
-if (@lines) {
+if ($readable) {
     my @titles = grep { $lines[$_] =~ /^# / } 0 .. $#lines;
     fail("expected exactly one '# ' title, found " . scalar(@titles)) if @titles != 1;
 
